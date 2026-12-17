@@ -74,7 +74,7 @@ export function TeamAccounts() {
     setError("");
     try {
       if (draft.password && !isValidPin(draft.password)) {
-        setError(`A PIN must be ${PIN_MIN} to ${PIN_MAX} digits, numbers only.`);
+        setError(`A password must be ${PIN_MIN} to ${PIN_MAX} characters, with no spaces at the start or end.`);
         return;
       }
       const res = await fetch("/api/admin/users", {
@@ -219,13 +219,13 @@ export function TeamAccounts() {
                 className="h-10"
               />
             </Field>
-            <Field label="PIN" hint={`${PIN_MIN}-${PIN_MAX} digits — leave empty and one is generated`}>
+            <Field label="Password" hint={`${PIN_MIN}-${PIN_MAX} characters — leave empty and one is generated`}>
               <Input
                 value={draft.password}
-                onChange={(e) => setDraft((d) => ({ ...d, password: e.target.value.replace(/\D/g, "").slice(0, PIN_MAX) }))}
-                inputMode="numeric"
-                placeholder="e.g. 4821"
-                className="h-10 font-mono tracking-widest"
+                onChange={(e) => setDraft((d) => ({ ...d, password: e.target.value.slice(0, PIN_MAX) }))}
+                autoComplete="off"
+                placeholder="e.g. Shop2026!"
+                className="h-10 font-mono"
               />
             </Field>
           </div>
@@ -345,7 +345,7 @@ export function TeamAccounts() {
       </div>
 
       <p className="text-[12px] text-ink-400 mt-4">
-        Everyone signs in with a {PIN_MIN}-{PIN_MAX} digit PIN on the keypad. “Any hours” lets someone sign in outside
+        Everyone signs in with their own password ({PIN_MIN}-{PIN_MAX} characters: letters, numbers and symbols). “Any hours” lets someone sign in outside
         the posted working hours; administrators always can.
       </p>
     </Card>
@@ -381,25 +381,25 @@ function PinForm({
     <div className="mb-4 rounded-xl border border-brand-300 bg-brand-50/40 p-4 animate-fade-up">
       <div className="flex items-end gap-3 flex-wrap">
         <Field
-          label={`New PIN for ${user.name}`}
-          hint={`${PIN_MIN}-${PIN_MAX} digits — this is what they tap on the keypad`}
+          label={`New password for ${user.name}`}
+          hint={`${PIN_MIN}-${PIN_MAX} characters — letters, numbers and symbols`}
         >
           <Input
             autoFocus
             value={pin}
-            onChange={(e) => setPinValue(e.target.value.replace(/\D/g, "").slice(0, PIN_MAX))}
+            onChange={(e) => setPinValue(e.target.value.slice(0, PIN_MAX))}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !invalid && pin) onSave(pin);
               if (e.key === "Escape") onCancel();
             }}
-            inputMode="numeric"
-            placeholder="e.g. 4821"
-            aria-label={`New PIN for ${user.name}`}
-            className={cn("h-11 w-40 font-mono tracking-[0.3em] text-center text-lg", invalid && "border-brand-500")}
+            autoComplete="off"
+            placeholder="e.g. Shop2026!"
+            aria-label={`New password for ${user.name}`}
+            className={cn("h-11 w-64 font-mono text-lg", invalid && "border-brand-500")}
           />
         </Field>
         <Button className="h-11 mb-0.5" onClick={() => onSave(pin)} disabled={invalid || pin.length === 0}>
-          <Check className="w-4 h-4" /> Save PIN
+          <Check className="w-4 h-4" /> Save password
         </Button>
         <Button variant="outline" className="h-11 mb-0.5" onClick={() => onSave("")} title="Generate one instead">
           <Shuffle className="w-4 h-4" /> Generate one
@@ -410,7 +410,7 @@ function PinForm({
       </div>
       {invalid && (
         <p className="text-[13px] font-medium text-brand-700 mt-2">
-          Numbers only, {PIN_MIN} to {PIN_MAX} digits.
+          {PIN_MIN} to {PIN_MAX} characters, with no spaces at the start or end.
         </p>
       )}
     </div>
