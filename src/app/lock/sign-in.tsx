@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, Delete, LogIn, RotateCcw, ShieldCheck, Wrench } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, LogIn, RotateCcw, ShieldCheck, Wrench } from "lucide-react";
 import { Spinner } from "@/components/ui";
 import { PIN_MAX } from "@/lib/password-rules";
 import { cn } from "@/lib/utils";
@@ -44,6 +44,7 @@ export function SignIn() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [shake, setShake] = useState(false);
+  const [show, setShow] = useState(false);
   const usernameRef = useRef<HTMLInputElement>(null);
 
   const loadProfiles = useCallback(async () => {
@@ -99,7 +100,7 @@ export function SignIn() {
           router.refresh();
           return;
         }
-        setError(data.error || "Incorrect PIN");
+        setError(data.error || "Incorrect password");
         setPin("");
         setShake(true);
         setTimeout(() => setShake(false), 450);
@@ -112,24 +113,6 @@ export function SignIn() {
     [busy, params, router, username]
   );
 
-  const press = useCallback((digit: string) => {
-    setError("");
-    setPin((p) => (p.length >= PIN_MAX ? p : p + digit));
-  }, []);
-
-  // A physical keyboard works too, for anyone signing in from a desk.
-  useEffect(() => {
-    if (!selected && !manual) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (document.activeElement === usernameRef.current) return;
-      if (/^\d$/.test(e.key)) press(e.key);
-      else if (e.key === "Backspace") setPin((p) => p.slice(0, -1));
-      else if (e.key === "Enter") submit(pin);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [manual, pin, press, selected, submit]);
-
   if (profiles === null) {
     return (
       <div className="py-14 text-center">
@@ -138,7 +121,7 @@ export function SignIn() {
     );
   }
 
-  /* ---------- step 2: PIN ---------- */
+  /* ---------- step 2: password ---------- */
   if (selected || manual) {
     const locked = selected ? !selected.canSignIn : false;
     return (
@@ -178,55 +161,66 @@ export function SignIn() {
           </label>
         )}
 
-        <p className="text-center text-[13px] font-semibold text-ink-600 mb-3">
-          {manual && !username ? "Type your username first" : "Enter your PIN"}
-        </p>
-
-        {/* One dot per digit entered */}
-        <div className={cn("flex justify-center items-center gap-3 h-6 mb-2", shake && "animate-shake")}>
-          {pin.length === 0 ? (
-            <span className="text-ink-400 text-sm select-none tracking-widest">• • • •</span>
-          ) : (
-            Array.from({ length: pin.length }).map((_, i) => (
-              <span key={i} className="w-3.5 h-3.5 rounded-full bg-brand-600 inline-block" />
-            ))
-          )}
-        </div>
-
-        <p className={cn("text-center text-sm h-5 mb-3", error ? "text-brand-600 font-medium" : "text-transparent")}>
-          {error || "."}
-        </p>
-
-        {manual && !username ? null : locked && shop ? (
+        {manual && !username ? (
+          <p className="text-center text-[13px] font-semibold text-ink-600 mb-3">Type your username first</p>
+        ) : locked && shop ? (
           <p className="rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[13px] px-3.5 py-2.5">
             {shop.reason || "Sign-in is closed outside working hours."}
           </p>
         ) : (
-          <div className="grid grid-cols-3 gap-3">
-            {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => (
-              <Key key={d} onClick={() => press(d)} disabled={busy}>
-                {d}
-              </Key>
-            ))}
-            <Key onClick={() => setPin((p) => p.slice(0, -1))} disabled={busy} aria-label="Delete">
-              <Delete className="w-6 h-6 mx-auto" />
-            </Key>
-            <Key onClick={() => press("0")} disabled={busy}>
-              0
-            </Key>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              submit(pin);
+            }}
+            className="space-y-3"
+          >
+            <label className="block">
+              <span className="text-[13px] font-semibold text-ink-700">Password</span>
+              <span className={cn("relative mt-1.5 block", shake && "animate-shake")}>
+                <input
+                  type={show ? "text" : "password"}
+                  autoFocus={!manual}
+                  value={pin}
+                  onChange={(e) => {
+                    setError("");
+                    setPin(e.target.value.slice(0, PIN_MAX));
+                  }}
+                  autoComplete="current-password"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  disabled={busy}
+                  placeholder="Enter your password"
+                  className="w-full h-14 pl-4 pr-12 rounded-xl border border-ink-300 bg-white text-[17px] placeholder:text-ink-400 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/25"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShow((v) => !v)}
+                  aria-label={show ? "Hide password" : "Show password"}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 inline-flex items-center justify-center rounded-lg text-ink-500 hover:text-ink-800 hover:bg-ink-100"
+                >
+                  {show ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                </button>
+              </span>
+            </label>
+
+            <p className={cn("text-center text-sm min-h-5", error ? "text-brand-600 font-medium" : "text-transparent")}>
+              {error || "."}
+            </p>
+
             <button
-              type="button"
-              onClick={() => submit(pin)}
+              type="submit"
               disabled={busy || !pin || !username}
               className={cn(
-                "h-16 rounded-2xl text-lg font-semibold transition-all select-none",
+                "w-full h-14 rounded-2xl text-lg font-semibold transition-all select-none",
                 "bg-brand-600 text-white active:scale-95 hover:bg-brand-700",
                 "disabled:opacity-40 disabled:active:scale-100 inline-flex items-center justify-center gap-2"
               )}
             >
-              {busy ? <Spinner className="w-5 h-5" /> : <LogIn className="w-5 h-5" />}
+              {busy ? <Spinner className="w-5 h-5" /> : <LogIn className="w-5 h-5" />} Sign in
             </button>
-          </div>
+          </form>
         )}
       </div>
     );
@@ -345,22 +339,5 @@ function Avatar({ name, role, muted }: { name: string; role: string; muted?: boo
         )}
       </span>
     </span>
-  );
-}
-
-function Key({
-  children,
-  onClick,
-  ...rest
-}: React.ButtonHTMLAttributes<HTMLButtonElement>) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="h-16 rounded-2xl bg-ink-100 border border-ink-200 text-ink-800 text-2xl font-semibold transition-all select-none active:scale-95 active:bg-ink-200 hover:bg-ink-200/70 disabled:opacity-50"
-      {...rest}
-    >
-      {children}
-    </button>
   );
 }

@@ -32,7 +32,7 @@ export function verifyPassword(password: string, stored: string): boolean {
   }
 }
 
-/** Digits only, so everyone signs in on the keypad. */
+/** Letters, numbers and symbols (password-rules.ts). */
 export { PIN_MIN, PIN_MAX, isValidPin } from "@/lib/password-rules";
 
 /** A random 6-digit PIN for a new account or a reset. */

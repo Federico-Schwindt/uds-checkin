@@ -22,7 +22,7 @@ const PUBLIC_COLUMNS = {
   createdAt: users.createdAt,
 };
 
-const PIN_ERROR = `A PIN must be ${PIN_MIN} to ${PIN_MAX} digits, numbers only.`;
+const PIN_ERROR = `A password must be ${PIN_MIN} to ${PIN_MAX} characters, with no spaces at the start or end.`;
 
 /** Keeps a bad date out of the profile rather than storing something unparseable. */
 function dateOrEmpty(value: unknown): string {
