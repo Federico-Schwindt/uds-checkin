@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { AlarmClock, CircleCheck, PauseCircle, Radio } from "lucide-react";
+import { AlarmClock, CircleCheck, MonitorPlay, PauseCircle, Radio } from "lucide-react";
 import { Card, Spinner } from "@/components/ui";
 import { ClockCard } from "@/components/job-clock";
 import { formatDuration, type JobClock } from "@/lib/job-clock-shared";
@@ -34,6 +34,7 @@ type Feed = {
   shopOpen: boolean;
   clocks: JobClock[];
   checkins: Checkin[];
+  tvKey?: string;
 };
 
 export function FloorView() {
@@ -74,6 +75,23 @@ export function FloorView() {
             asked anything while it is off.
           </p>
         </Card>
+      )}
+
+      {feed.tvKey && (
+        <a
+          href={`/tv?key=${encodeURIComponent(feed.tvKey)}`}
+          target="_blank"
+          rel="noreferrer"
+          className="flex items-center gap-3 rounded-2xl bg-ink-950 text-white px-5 py-4 hover:bg-ink-900 transition-colors"
+        >
+          <MonitorPlay className="w-6 h-6 text-brand-300 shrink-0" />
+          <span className="min-w-0 flex-1">
+            <span className="block font-bold">Open the shop TV board</span>
+            <span className="block text-[13px] text-ink-300">
+              Full screen, live, no sign-in on the TV. Open it on the TV&apos;s browser and press Full screen.
+            </span>
+          </span>
+        </a>
       )}
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">

@@ -68,6 +68,8 @@ export type AppSettings = {
   whatsappFrom: string;
   whatsappCheckinTemplateSid: string;
   whatsappManagerTemplateSid: string;
+  /** Opens the shop TV board without a sign-in. */
+  tvKey: string;
 };
 
 /** Everything the schedule + scoring code needs, normalized and safe to use. */
@@ -139,6 +141,7 @@ export async function setSettings(values: Partial<AppSettings>): Promise<void> {
 export function maskSecrets(s: AppSettings): AppSettings {
   return {
     ...s,
+    tvKey: "",
     twilioAuthToken: s.twilioAuthToken ? "••••••••" : "",
     smtpPass: s.smtpPass ? "••••••••" : "",
     imapPass: s.imapPass ? "••••••••" : "",

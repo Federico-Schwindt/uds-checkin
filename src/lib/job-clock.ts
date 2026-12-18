@@ -4,7 +4,7 @@ import { getSettings, setSettings, type AppSettings } from "@/lib/settings";
 import { INTEGRATION_ACTOR } from "@/lib/integration";
 import { notifyStatusChange, sendEmail, sendStaffMessage } from "@/lib/notify";
 import { logActivity } from "@/lib/audit";
-import { isShopOpen, normalizeWorkHours, shiftMinutesBetween, DEFAULT_TIMEZONE } from "@/lib/work-hours";
+import { isShopOpen, normalizeWorkHours, shiftMinutesBetween, shiftSecondsBetween, DEFAULT_TIMEZONE } from "@/lib/work-hours";
 import {
   CHECKIN_REASONS,
   formatDuration,
@@ -91,15 +91,16 @@ export async function getJobClocks(
   const out: JobClock[] = [];
   for (const r of rows) {
     const h = history.filter((x) => x.entryId === r.id);
-    let total = 0;
+    let seconds = 0;
     let lastStart: (typeof h)[number] | null = null;
     for (let i = 0; i < h.length; i++) {
       if (h[i].toStatus !== "Ongoing") continue;
       const end = h[i + 1] ? new Date(h[i + 1].createdAt) : now;
-      total += shiftMinutesBetween(new Date(h[i].createdAt), end, cfg.workHours, cfg.timezone);
+      seconds += shiftSecondsBetween(new Date(h[i].createdAt), end, cfg.workHours, cfg.timezone);
       lastStart = h[i];
     }
     if (!lastStart) continue;
+    const total = Math.floor(seconds / 60);
     const startedAt = new Date(lastStart.createdAt);
     if (cfg.startAt && startedAt < cfg.startAt) continue;
 
@@ -133,6 +134,7 @@ export async function getJobClocks(
       userName: owner?.name || lastStart.changedBy || "",
       startedAt: startedAt.toISOString(),
       shiftMinutes: total,
+      shiftSeconds: seconds,
       thresholdMinutes: cfg.thresholdMinutes,
       minutesToCheckin,
       level: levelFor(answered ? sinceLast : total, cfg.thresholdMinutes, !!pending),

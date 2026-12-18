@@ -45,6 +45,8 @@ export type JobClock = {
   startedAt: string;
   /** Shop minutes on the clock so far. */
   shiftMinutes: number;
+  /** The same to the second, for a face that ticks. */
+  shiftSeconds: number;
   thresholdMinutes: number;
   /** Shop minutes until the next check-in question; 0 when one is waiting. */
   minutesToCheckin: number;

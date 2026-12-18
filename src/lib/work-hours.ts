@@ -311,6 +311,16 @@ export function shiftMinutesBetween(
   hours: DaySchedule[],
   timezone: string = DEFAULT_TIMEZONE
 ): number {
+  return Math.floor(shiftSecondsBetween(from, to, hours, timezone) / 60);
+}
+
+/** The same count to the second, for a clock face that ticks. */
+export function shiftSecondsBetween(
+  from: Date,
+  to: Date,
+  hours: DaySchedule[],
+  timezone: string = DEFAULT_TIMEZONE
+): number {
   const a = from.getTime();
   const b = to.getTime();
   if (!(b > a)) return 0;
@@ -325,7 +335,7 @@ export function shiftMinutesBetween(
       const close = shopInstant(dateKey, parseHhMm(day.end), timezone).getTime();
       const lo = Math.max(a, open);
       const hi = Math.min(b, close);
-      if (hi > lo) total += (hi - lo) / 60_000;
+      if (hi > lo) total += (hi - lo) / 1000;
     }
     if (dateKey >= lastKey) break;
     dateKey = addDays(dateKey, 1);

@@ -6,8 +6,9 @@ import { AUTH_COOKIE, verifySessionToken } from "@/lib/auth";
  * are called by a mail provider or a scheduler; each checks its own shared secret.
  * The integration routes are called by the online store and check a signature
  * made with INTEGRATION_SECRET on every request (src/lib/integration.ts).
+ * The TV board has no keyboard to sign in with: it opens with a key in its address, checked by the page and its feed.
  */
-const PUBLIC_PREFIXES = ["/lock", "/api/auth/", "/api/inbound/", "/api/integrations/", "/manifest.webmanifest"];
+const PUBLIC_PREFIXES = ["/lock", "/api/auth/", "/api/inbound/", "/api/integrations/", "/manifest.webmanifest", "/tv", "/api/tv"];
 
 /** Admin-only areas — technicians are bounced to the station. */
 const ADMIN_PREFIXES = ["/admin", "/api/admin"];
@@ -15,7 +16,7 @@ const ADMIN_PREFIXES = ["/admin", "/api/admin"];
 export default function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
-  if (PUBLIC_PREFIXES.some((p) => pathname === p || pathname.startsWith(p))) {
+  if (PUBLIC_PREFIXES.some((p) => pathname === p || pathname.startsWith(p.endsWith("/") ? p : `${p}/`) || (p.endsWith("/") && pathname.startsWith(p)))) {
     const res = NextResponse.next();
     // Browsers and proxies must not hold on to the sign-in screen; an old copy
     // would keep showing a form that no longer matches the app.
