@@ -10,7 +10,8 @@ type Attachment =
   | { kind: "diagram"; diagram: string; values: DiagramValues }
   | { kind: "store"; id: string; values: Record<string, string> }
   | { kind: "drawn"; title: string; svg: string; legend: Array<{ letter: string; label: string }>; notes: string[] }
-  | { kind: "sheet"; index: number; name: string; sheets: number; rows: number };
+  | { kind: "sheet"; index: number; name: string; sheets: number; rows: number }
+  | { kind: "change"; index: number; productId: number; sku: string; name: string; changes: Array<{ field: string; from: string; to: string }>; state: "pending" | "done" | "cancelled" | "undone" };
 type Turn = { id: number; role: "user" | "assistant"; text: string; sources: Array<{ title: string; url: string }>; attachments?: Attachment[] };
 type Thread = { threadId: string; title: string; at: string };
 
@@ -25,6 +26,7 @@ const ADMIN_STARTERS = [
   "What is the average time on each build this month?",
   "Which jobs are on hold, and why?",
   "Make an Excel file of every build this month",
+  "How many 5-1310XU do we have, and at what price?",
 ];
 
 const inline = (s: string, key: number) =>
@@ -257,6 +259,64 @@ function speakable(text: string): string {
     .slice(0, 1600);
 }
 
+/** A change to the store that waits for the administrator's click. Nothing is written before Confirm. */
+function ChangeCard({ a, messageId }: { a: Extract<Attachment, { kind: "change" }>; messageId: number }) {
+  const [now, setNow] = useState(a);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const act = async (action: "confirm" | "cancel" | "undo") => {
+    setBusy(true);
+    setError("");
+    const res = await fetch("/api/assistant/change", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messageId, index: a.index, action }) }).catch(() => null);
+    const d = res ? await res.json().catch(() => ({})) : {};
+    if (res?.ok && d.attachment) setNow(d.attachment);
+    else setError(d.error || "The store did not answer. Nothing was changed.");
+    setBusy(false);
+  };
+  const title = { pending: "Change waiting for you", done: "Changed in the store", cancelled: "Cancelled, nothing changed", undone: "Undone, the store is as it was" }[now.state];
+  return (
+    <div className={cn("mt-4 border rounded-md bg-white overflow-hidden", now.state === "pending" ? "border-amber-400" : "border-ink-200")}>
+      <div className={cn("px-4 py-2.5 border-b-2", now.state === "pending" ? "border-amber-400" : now.state === "done" ? "border-emerald-600" : "border-ink-300")}>
+        <p className="font-[family-name:var(--font-display)] text-[19px] font-semibold leading-tight">{title}</p>
+        <p className="text-[14px] text-ink-600 truncate">
+          <span className="font-semibold text-ink-900">{now.sku}</span> {now.name}
+        </p>
+      </div>
+      <table className="w-full text-[14.5px]">
+        <tbody>
+          {now.changes.map((c, i) => (
+            <tr key={i} className="border-b border-ink-100 last:border-0">
+              <td className="px-4 py-2 text-ink-600">{c.field}</td>
+              <td className="px-2 py-2 tabular-nums text-ink-500 line-through decoration-ink-300">{c.from}</td>
+              <td className="px-4 py-2 tabular-nums font-bold">{c.to}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {messageId > 0 && (now.state === "pending" || now.state === "done") && (
+        <div className="px-4 py-3 border-t border-ink-200 flex flex-wrap items-center gap-2 no-print">
+          {now.state === "pending" ? (
+            <>
+              <button type="button" disabled={busy} onClick={() => act("confirm")} className="h-10 px-4 rounded-md bg-brand-600 text-white font-semibold hover:bg-brand-700 disabled:opacity-50">
+                {busy ? "Saving…" : "Confirm change"}
+              </button>
+              <button type="button" disabled={busy} onClick={() => act("cancel")} className="h-10 px-4 rounded-md border border-ink-300 font-semibold hover:bg-ink-50 disabled:opacity-50">
+                Cancel
+              </button>
+              <span className="text-[13px] text-ink-500">The store saves a backup of this product first.</span>
+            </>
+          ) : (
+            <button type="button" disabled={busy} onClick={() => act("undo")} className="h-10 px-4 rounded-md border border-ink-300 font-semibold hover:bg-ink-50 disabled:opacity-50">
+              {busy ? "Undoing…" : "Undo this change"}
+            </button>
+          )}
+        </div>
+      )}
+      {error && <p className="px-4 pb-3 text-sm text-rose-600">{error}</p>}
+    </div>
+  );
+}
+
 function SheetCard({ a, messageId }: { a: Extract<Attachment, { kind: "sheet" }>; messageId: number }) {
   return (
     <a
@@ -476,6 +536,8 @@ export function AssistantChat({ firstName, admin = false }: { firstName: string;
                     <StoreCard key={i} a={a} />
                   ) : a.kind === "drawn" ? (
                     <DrawnCard key={i} a={a} />
+                  ) : a.kind === "change" ? (
+                    <ChangeCard key={i} a={a} messageId={t.id} />
                   ) : (
                     <SheetCard key={i} a={a} messageId={t.id} />
                   )

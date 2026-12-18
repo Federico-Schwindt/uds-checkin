@@ -9,6 +9,7 @@ import { DAY_NAMES, shopTime } from "@/lib/work-hours";
 import { assistantModel } from "@/lib/assistant-models";
 import { criticalSpeed, findJobs, jobDetails, shopNumbers } from "@/lib/assistant-data";
 import { STORE_PARTS, STORE_SHEETS, storeDrawing } from "@/lib/store-diagrams";
+import { storeCall, type StoreChange, type StoreSet } from "@/lib/store-catalog";
 import { DIAGRAMS, renderDiagram, type DiagramValues } from "@/lib/shaft-diagrams";
 import { buildXlsx, type SheetSpec } from "@/lib/xlsx";
 
@@ -41,6 +42,7 @@ How to answer:
 - For anything about the shop's own numbers or jobs, call the record tools and answer from what they return, with the period you looked at. Do not answer those from memory or from earlier turns: the records change during the day. If a tool returns nothing for the period, say so plainly. Times are in shop hours; give them as hours and minutes.
 - When a question is about measuring, identifying or ordering a part or a shaft, or about driveline angles, show the matching drawing with show_diagram and keep your own words short, referring to the drawing's letters. Put the person's own numbers on it when they gave them. When the library has no drawing for what they need, draw it yourself with draw_diagram, to the house style, rather than describing it in words.
 - For critical speed, call critical_speed: do not do that arithmetic yourself.
+- For anything about what the store sells, a price or stock, call store_part. When the administrator asks to change a price, a stock count or a measurement, call store_propose_change with exactly the values they gave: it only prepares the change, and they confirm it on the card. If "Stock status" appears among the changes, point it out, because it changes what shoppers see.
 - For "what did we build for this vehicle before" or anything about a past job, use find_jobs and then job_details, and answer from what the job records. If a field was left empty on the job, say it was not recorded.
 - When the person asks for a spreadsheet or an Excel file, or the answer is a table of more than about a dozen rows, make the file with make_spreadsheet from tool results, and give the short summary in words.
 - A short table in the chat is fine: write it as a Markdown table.
@@ -71,8 +73,19 @@ type Shown =
   | { kind: "store"; id: string; values: Record<string, string> }
   /** A drawing the assistant made itself because the library had none. */
   | { kind: "drawn"; title: string; svg: string; legend: Array<{ letter: string; label: string }>; notes: string[] };
-export type Attachment = Shown | { kind: "sheet"; index: number; name: string; sheets: number; rows: number };
-type Stored = Shown | { kind: "sheet"; name: string; data: SheetSpec[] };
+/** A change to a product in the store that the administrator still has to confirm, or has. Nothing is written before the click. */
+type Change = {
+  kind: "change";
+  productId: number;
+  sku: string;
+  name: string;
+  changes: StoreChange[];
+  set: StoreSet;
+  state: "pending" | "done" | "cancelled" | "undone";
+  backup?: string;
+};
+export type Attachment = Shown | { kind: "sheet"; index: number; name: string; sheets: number; rows: number } | (Omit<Change, "set" | "backup"> & { index: number });
+type Stored = Shown | { kind: "sheet"; name: string; data: SheetSpec[] } | Change;
 
 export type ChatTurn = {
   id: number;
@@ -88,7 +101,9 @@ function publicAttachments(stored: unknown): Attachment[] {
   return (stored as Stored[]).map((a, index) =>
     a.kind === "sheet"
       ? { kind: "sheet", index, name: a.name, sheets: a.data.length, rows: a.data.reduce((n, s) => n + s.rows.length, 0) }
-      : a
+      : a.kind === "change"
+        ? { kind: "change", index, productId: a.productId, sku: a.sku, name: a.name, changes: a.changes, state: a.state }
+        : a
   );
 }
 
@@ -107,6 +122,40 @@ export async function threadTurns(userId: number, threadId: string): Promise<Cha
     attachments: publicAttachments(r.attachments),
     at: new Date(r.createdAt).toISOString(),
   }));
+}
+
+/**
+ * The administrator's click on a proposed store change: confirm writes it (the store backs the product up first),
+ * cancel drops it, undo puts the product back from that backup. Only the admin the change was proposed to can act.
+ */
+export async function resolveChange(userId: number, userName: string, messageId: number, index: number, action: "confirm" | "cancel" | "undo"): Promise<{ ok: boolean; error?: string; attachment?: Attachment }> {
+  const db = await getDb();
+  const [row] = await db
+    .select()
+    .from(assistantMessages)
+    .where(and(eq(assistantMessages.id, messageId), eq(assistantMessages.userId, userId)));
+  const list = Array.isArray(row?.attachments) ? [...(row.attachments as Stored[])] : [];
+  const a = list[index];
+  if (!a || a.kind !== "change") return { ok: false, error: "That change is no longer here." };
+  let next: Change;
+  if (action === "cancel") {
+    if (a.state !== "pending") return { ok: false, error: "That change was already answered." };
+    next = { ...a, state: "cancelled" };
+  } else if (action === "confirm") {
+    if (a.state !== "pending") return { ok: false, error: "That change was already answered." };
+    const r = await storeCall({ op: "update", id: a.productId, set: a.set, by: userName });
+    if (!r.ok) return { ok: false, error: String(r.data.error) };
+    if (r.data.written !== true) return { ok: false, error: String(r.data.note || "The store changed nothing.") };
+    next = { ...a, state: "done", backup: String(r.data.backup || ""), changes: (r.data.changes as StoreChange[]) || a.changes };
+  } else {
+    if (a.state !== "done" || !a.backup) return { ok: false, error: "There is nothing to undo here." };
+    const r = await storeCall({ op: "undo", backup: a.backup, by: userName });
+    if (!r.ok) return { ok: false, error: String(r.data.error) };
+    next = { ...a, state: "undone" };
+  }
+  list[index] = next;
+  await db.update(assistantMessages).set({ attachments: list }).where(eq(assistantMessages.id, messageId));
+  return { ok: true, attachment: publicAttachments(list)?.[index] };
 }
 
 /** The spreadsheet an answer made, built when it is downloaded. Only its owner can fetch it. */
@@ -208,6 +257,39 @@ const SPEED_TOOL: Tool = {
       rpm: { type: "number", description: "Highest shaft RPM it will see. Optional." },
     },
     required: ["od", "wall", "length"],
+  },
+};
+
+const STORE_FIND_TOOL: Tool = {
+  name: "store_part",
+  description:
+    "Look a part up in the store's live catalog (universaldriveshafts.com): its price, how many are in stock, and its measurements as the store lists them. Give a SKU for one part in full, or words to search by part number or name (up to 10 matches, without measurements). Use it for \"do we have it\", \"how much is it\", and \"what does the store say this part measures\". Never state a price or a stock count from memory.",
+  input_schema: {
+    type: "object",
+    properties: {
+      sku: { type: "string", description: "The exact SKU, for one part with its measurements." },
+      search: { type: "string", description: "Part number or words, when you do not have the exact SKU." },
+    },
+  },
+};
+
+const STORE_CHANGE_TOOL: Tool = {
+  name: "store_propose_change",
+  description:
+    "Propose a change to one product in the store: its regular price, its stock count, or its measurements. This writes nothing. It puts a card under your answer showing the before and after, and the administrator presses Confirm on it; the store then saves a backup of the product and makes the change, and the card offers Undo. Look the part up with store_part first so you have its exact SKU and the keys of its measurements. Use only values the administrator gave you in this conversation: never work out or guess a new price, count or measurement yourself, and ask when the request is unclear (which part, which number). One product per call.",
+  input_schema: {
+    type: "object",
+    properties: {
+      sku: { type: "string", description: "The product's exact SKU." },
+      regular_price: { type: "number", description: "New regular price in dollars." },
+      stock: { type: "integer", description: "New stock count." },
+      measurements: {
+        type: "object",
+        description: "Measurements to change, by the key store_part returned (for example pa_series). An empty value removes the measurement.",
+        additionalProperties: { type: "string" },
+      },
+    },
+    required: ["sku"],
   },
 };
 
@@ -324,7 +406,8 @@ export async function askAssistant(opts: { userId: number; userName: string; adm
     }
   }
 
-  const tools: Anthropic.Beta.BetaToolUnion[] = [DIAGRAM_TOOL, DRAW_TOOL, SPEED_TOOL, SHEET_TOOL, numbersTool(opts.admin), JOBS_TOOL, JOB_TOOL];
+  const tools: Anthropic.Beta.BetaToolUnion[] = [DIAGRAM_TOOL, DRAW_TOOL, SPEED_TOOL, SHEET_TOOL, numbersTool(opts.admin), JOBS_TOOL, JOB_TOOL, STORE_FIND_TOOL];
+  if (opts.admin) tools.push(STORE_CHANGE_TOOL);
   if (cfg.webSearch) tools.push({ type: "web_search_20260318", name: "web_search", max_uses: 4 });
 
   const attachments: Stored[] = [];
@@ -367,6 +450,28 @@ export async function askAssistant(opts: { userId: number; userName: string; adm
       }
       if (name === "critical_speed") {
         return JSON.stringify(criticalSpeed({ od: Number(i.od), wall: Number(i.wall), length: Number(i.length), rpm: i.rpm == null ? undefined : Number(i.rpm) }));
+      }
+      if (name === "store_part") {
+        const sku = String(i.sku || "").trim();
+        const r = sku ? await storeCall({ op: "get", sku }) : await storeCall({ op: "search", q: String(i.search || "") });
+        return JSON.stringify(r.data);
+      }
+      if (name === "store_propose_change") {
+        if (!opts.admin) return "Only the administrator can change the store.";
+        if (attachments.filter((a) => a.kind === "change").length >= 5) return "Five changes are already waiting under this answer. Ask the administrator to confirm those first.";
+        const set: StoreSet = {};
+        if (typeof i.regular_price === "number") set.regular_price = i.regular_price;
+        if (typeof i.stock === "number") set.stock = i.stock;
+        if (i.measurements && typeof i.measurements === "object") {
+          set.measurements = Object.fromEntries(Object.entries(i.measurements as Record<string, unknown>).map(([k, v]) => [k, String(v ?? "")]));
+        }
+        if (!Object.keys(set).length) return "Say what to change: regular_price, stock or measurements.";
+        const r = await storeCall({ op: "update", sku: String(i.sku || "").trim(), set, dry: true });
+        if (!r.ok) return JSON.stringify(r.data);
+        const changes = (r.data.changes as StoreChange[]) || [];
+        if (!changes.length) return "Nothing to change: the store already has these values.";
+        attachments.push({ kind: "change", productId: Number(r.data.id), sku: String(r.data.sku), name: String(r.data.name), changes, set, state: "pending" });
+        return `A card with this change is under your answer, waiting for the administrator to press Confirm. Nothing is written yet. Before and after: ${JSON.stringify(changes)}. Tell them in one line what the card will do; do not say it is done.`;
       }
       if (name === "job_details") {
         return JSON.stringify(await jobDetails(String(i.job || ""), { fullNames: opts.admin }));
