@@ -7,7 +7,8 @@ import { clockConfig, getJobClocks } from "@/lib/job-clock";
 import { bonusConfig, weekStartKey } from "@/lib/bonus";
 import { DAY_NAMES, shopTime } from "@/lib/work-hours";
 import { assistantModel } from "@/lib/assistant-models";
-import { findJobs, shopNumbers } from "@/lib/assistant-data";
+import { criticalSpeed, findJobs, jobDetails, shopNumbers } from "@/lib/assistant-data";
+import { STORE_PARTS, STORE_SHEETS, storeDrawing } from "@/lib/store-diagrams";
 import { DIAGRAMS, renderDiagram, type DiagramValues } from "@/lib/shaft-diagrams";
 import { buildXlsx, type SheetSpec } from "@/lib/xlsx";
 
@@ -38,7 +39,9 @@ How to answer:
 - Safety matters at the bench: mention it when a step can hurt someone (lathe, press, welding, a shaft under a lifted vehicle), in one line, without lecturing.
 - Only real information. Every figure you give comes from one of four places: the shop knowledge below, a tool result, a web page you cite, or what the person told you. If none of them has it, say you do not have it and say how to find it. Never invent a part number, a dimension, a torque, a count or a time, and never fill a gap with a typical value presented as fact.
 - For anything about the shop's own numbers or jobs, call the record tools and answer from what they return, with the period you looked at. Do not answer those from memory or from earlier turns: the records change during the day. If a tool returns nothing for the period, say so plainly. Times are in shop hours; give them as hours and minutes.
-- When a question is about measuring, identifying a u-joint or a flange, or driveline angles, show the matching drawing with show_diagram and keep your own words short: the drawing carries the steps. Put the person's own numbers on it when they gave them.
+- When a question is about measuring, identifying or ordering a part or a shaft, or about driveline angles, show the matching drawing with show_diagram and keep your own words short, referring to the drawing's letters. Put the person's own numbers on it when they gave them. When the library has no drawing for what they need, draw it yourself with draw_diagram, to the house style, rather than describing it in words.
+- For critical speed, call critical_speed: do not do that arithmetic yourself.
+- For "what did we build for this vehicle before" or anything about a past job, use find_jobs and then job_details, and answer from what the job records. If a field was left empty on the job, say it was not recorded.
 - When the person asks for a spreadsheet or an Excel file, or the answer is a table of more than about a dozen rows, make the file with make_spreadsheet from tool results, and give the short summary in words.
 - A short table in the chat is fine: write it as a Markdown table.
 - You cannot see prices, payments or what was promised to a customer. For those, send them to the job in the workstation or to the manager.
@@ -62,10 +65,14 @@ export function assistantConfig(s: Partial<AppSettings>): AssistantConfig {
 }
 
 /** What an answer carries besides its words: a measuring drawing, or a spreadsheet to download. */
-export type Attachment =
+type Shown =
   | { kind: "diagram"; diagram: string; values: DiagramValues }
-  | { kind: "sheet"; index: number; name: string; sheets: number; rows: number };
-type Stored = { kind: "diagram"; diagram: string; values: DiagramValues } | { kind: "sheet"; name: string; data: SheetSpec[] };
+  /** One of the store's own drawings, with the person's numbers beside its letters. */
+  | { kind: "store"; id: string; values: Record<string, string> }
+  /** A drawing the assistant made itself because the library had none. */
+  | { kind: "drawn"; title: string; svg: string; legend: Array<{ letter: string; label: string }>; notes: string[] };
+export type Attachment = Shown | { kind: "sheet"; index: number; name: string; sheets: number; rows: number };
+type Stored = Shown | { kind: "sheet"; name: string; data: SheetSpec[] };
 
 export type ChatTurn = {
   id: number;
@@ -81,7 +88,7 @@ function publicAttachments(stored: unknown): Attachment[] {
   return (stored as Stored[]).map((a, index) =>
     a.kind === "sheet"
       ? { kind: "sheet", index, name: a.name, sheets: a.data.length, rows: a.data.reduce((n, s) => n + s.rows.length, 0) }
-      : { kind: "diagram", diagram: a.diagram, values: a.values }
+      : a
   );
 }
 
@@ -139,24 +146,96 @@ export class AssistantError extends Error {
 
 type Tool = Anthropic.Beta.BetaTool;
 
+const LIBRARY =
+  "Part drawings, with the same letters as the store's catalog tables:\n" +
+  STORE_PARTS.map((p) => `- part:${p.slug} (${p.name}): ${p.legend.map((l) => `${l.letter} ${l.label}`).join(", ")}`).join("\n") +
+  "\n\nDriveshaft measuring sheets from the store's designer. Pick the one whose ends match the shaft:\n" +
+  STORE_SHEETS.map((x) => `- shaft:${x.id}: ${x.pieces === 2 ? "two-piece" : "one-piece"}, front ${x.front}, rear ${x.rear}${x.middle ? `, ${x.middle}` : ""}. ${x.legend.map((l) => `${l.letter} ${l.label}`).join("; ")}`).join("\n") +
+  "\n\nWorked out from readings:\n" +
+  DIAGRAMS.map((d) => `- ${d.id}: ${d.when} Values: ${d.values}.`).join("\n");
+
 const DIAGRAM_TOOL: Tool = {
   name: "show_diagram",
   description:
-    "Show one of the shop's own measuring drawings under your answer. Call it whenever someone asks how to measure, identify or check something one of these drawings covers: a picture beats a paragraph at the bench. The drawings are fixed and follow the shop's measuring guide; you choose one and may fill in numbers the person gave you. Never put a number on a drawing that the person did not give you or that is not in the shop knowledge. The drawing arrives with its own numbered notes, so do not repeat them in your answer.\n\n" +
-    DIAGRAMS.map((d) => `- ${d.id}: ${d.when} Values it accepts: ${d.values}.`).join("\n"),
+    "Show one of the shop's own technical drawings under your answer. These are the drawings from universaldriveshafts.com, so the letters match the store's tables and designer. Call it whenever someone asks how to measure, identify or order a part or a shaft: a picture beats a paragraph at the bench. In your answer, refer to the measurements by the drawing's letters. You may put numbers beside the letters with values, keyed by letter; only numbers the person gave you or that a tool or the shop knowledge states. If nothing here fits what they need, use draw_diagram instead.\n\n" +
+    LIBRARY,
   input_schema: {
     type: "object",
     properties: {
-      diagram: { type: "string", enum: DIAGRAMS.map((d) => d.id) },
+      diagram: { type: "string", description: "An id from the list, exactly as written: part:<slug>, shaft:<id>, or angles." },
       values: {
         type: "object",
-        description: "Optional numbers to print on the drawing, keyed as listed for that drawing. Lengths as text with the unit, for example \"52.25 in\".",
+        description: "Optional numbers, keyed by the drawing's letter (for angles: trans, shaft, pinion). Lengths as text with the unit, for example \"52.25 in\".",
         additionalProperties: { type: ["string", "number"] },
       },
     },
     required: ["diagram"],
   },
 };
+
+const DRAW_TOOL: Tool = {
+  name: "draw_diagram",
+  description:
+    "Draw a technical diagram yourself, as SVG, when no drawing in show_diagram covers what the person needs (a procedure, a setup, a comparison, a part the library lacks). It is shown under your answer, marked as drawn by you. Take the time to make it good: this is a drawing a technician will work from.\n\n" +
+    "Accuracy: draw only what you know to be true of the part or procedure. Show geometry and relationships correctly (what is concentric, what is parallel, where a measurement starts and ends). Never print a dimension, angle, torque or part number that did not come from the person, a tool result, the shop knowledge or a page you cite; use letters and explain them in the legend instead. It is schematic: say so only through the caption the app adds, not in the drawing.\n\n" +
+    "House style, matching the store's drawings: an engineering catalog drawing in orthographic views (side, end, or section), never a cartoon or an icon. viewBox \"0 0 960 H\" with H between 320 and 640, white background, generous margins. Parts: fill #eef1f6, stroke #1b2433, stroke-width 1.5, round joins. Cut faces in a section: 45 degree hatch, lines #76839a 0.7 wide on #e9edf3. Hidden edges: #5c6879, 0.8 wide, dashed 4.5 2.5. Centerlines: #8d98aa, 0.6 wide, dash 14 3 2.5 3, running a little past the part. Dimension lines: #1246AB, 0.9 wide, thin extension lines, solid arrowheads, and in the middle of each a letter badge (white circle r 11, 1.4 blue stroke, the letter in blue, 11.5px, weight 600). Leaders to features end in a small arrowhead on the feature and a letter badge at the other end. Text in Arial, 12px or larger, #1b2433; view captions in small capitals #5c6879. Nothing may overlap: lay out the views first, then stack dimension lines outside the part with at least 26 units between them. No decoration: no drop shadows, glows, background panels, emoji or color beyond those named, plus #E11B22 only to mark a reference point or a fault.",
+  input_schema: {
+    type: "object",
+    properties: {
+      title: { type: "string", description: "What the drawing shows, in a few words." },
+      svg: { type: "string", description: "The complete <svg> element, with xmlns and viewBox. Plain SVG shapes and text only: no scripts, images, links or foreignObject." },
+      legend: {
+        type: "array",
+        description: "What each letter in the drawing means.",
+        items: { type: "object", properties: { letter: { type: "string" }, label: { type: "string" } }, required: ["letter", "label"] },
+      },
+      notes: { type: "array", items: { type: "string" }, description: "Short numbered steps or cautions to print under the drawing. Optional." },
+    },
+    required: ["title", "svg"],
+  },
+};
+
+const SPEED_TOOL: Tool = {
+  name: "critical_speed",
+  description:
+    "Work out a driveshaft tube's critical speed and its 80 percent safe limit with the formula from the shop's tubing guide. Always use this for a critical speed question instead of calculating it yourself. Give the highest shaft RPM too when you know it, and it says whether the tube is safe and the longest tube that would be.",
+  input_schema: {
+    type: "object",
+    properties: {
+      od: { type: "number", description: "Tube outside diameter, inches." },
+      wall: { type: "number", description: "Tube wall thickness, inches." },
+      length: { type: "number", description: "Tube length between supports, inches." },
+      rpm: { type: "number", description: "Highest shaft RPM it will see. Optional." },
+    },
+    required: ["od", "wall", "length"],
+  },
+};
+
+const JOB_TOOL: Tool = {
+  name: "job_details",
+  description:
+    "Read everything recorded on one job by its number: the vehicle, the complaint, the work asked for, the shaft type, material, u-joint, measurements, notes, who moved it through each status and the shop time it took. Use it after find_jobs when someone asks what was built for a vehicle before, or about one job. It has no prices.",
+  input_schema: { type: "object", properties: { job: { type: "string", description: "The job number." } }, required: ["job"] },
+};
+
+/** What the assistant drew is shown as an image, so nothing in it can run; this keeps it small and well-formed too. */
+function cleanSvg(raw: string): string {
+  let svg = raw.trim();
+  const start = svg.indexOf("<svg");
+  const end = svg.lastIndexOf("</svg>");
+  if (start < 0 || end < 0) return "";
+  svg = svg.slice(start, end + 6);
+  if (svg.length > 90_000 || !/viewBox\s*=/.test(svg)) return "";
+  svg = svg
+    .replace(/<script[\s\S]*?<\/script\s*>/gi, "")
+    .replace(/<(foreignObject|iframe|image|a|use|animate|set)\b[\s\S]*?(\/>|<\/\1\s*>)/gi, "")
+    .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*')/gi, "")
+    .replace(/\s(xlink:href|href)\s*=\s*("[^"#][^"]*"|'[^'#][^']*')/gi, "")
+    .replace(/@import[^;]*;?/gi, "")
+    .replace(/url\(\s*['"]?\s*(?!#)[^)]*\)/gi, "none");
+  if (!/^<svg[^>]*xmlns=/.test(svg)) svg = svg.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
+  return svg;
+}
 
 const SHEET_TOOL: Tool = {
   name: "make_spreadsheet",
@@ -245,7 +324,7 @@ export async function askAssistant(opts: { userId: number; userName: string; adm
     }
   }
 
-  const tools: Anthropic.Beta.BetaToolUnion[] = [DIAGRAM_TOOL, SHEET_TOOL, numbersTool(opts.admin), JOBS_TOOL];
+  const tools: Anthropic.Beta.BetaToolUnion[] = [DIAGRAM_TOOL, DRAW_TOOL, SPEED_TOOL, SHEET_TOOL, numbersTool(opts.admin), JOBS_TOOL, JOB_TOOL];
   if (cfg.webSearch) tools.push({ type: "web_search_20260318", name: "web_search", max_uses: 4 });
 
   const attachments: Stored[] = [];
@@ -259,11 +338,38 @@ export async function askAssistant(opts: { userId: number; userName: string; adm
             if (typeof v === "number" || typeof v === "string") values[k.slice(0, 16)] = typeof v === "string" ? v.slice(0, 24) : v;
           }
         }
-        const d = renderDiagram(String(i.diagram || ""), values);
-        if (!d) return "There is no drawing with that name. Answer in words.";
-        if (attachments.filter((a) => a.kind === "diagram").length >= 3) return "Three drawings are already under this answer. Do not add more.";
+        if (attachments.filter((a) => a.kind !== "sheet").length >= 3) return "Three drawings are already under this answer. Do not add more.";
+        const id = String(i.diagram || "").trim();
+        const store = storeDrawing(id);
+        if (store) {
+          const letters = new Set(store.legend.map((l) => l.letter));
+          const beside: Record<string, string> = {};
+          for (const [k, v] of Object.entries(values)) if (letters.has(k.toUpperCase()) && v != null) beside[k.toUpperCase()] = String(v);
+          attachments.push({ kind: "store", id, values: beside });
+          return `Shown under your answer: "${store.title}", with this legend beside it: ${store.legend.map((l) => `${l.letter} = ${l.label}`).join("; ")}. Refer to the letters; do not list the legend again.`;
+        }
+        const d = renderDiagram(id, values);
+        if (!d) return "There is no drawing with that id. Use an id exactly as listed, or draw_diagram if nothing fits.";
         attachments.push({ kind: "diagram", diagram: d.id, values });
         return `Shown under your answer: "${d.title}". The person can see it with these notes, so do not repeat them:\n${d.notes.map((x, k) => `${k + 1}. ${x}`).join("\n")}`;
+      }
+      if (name === "draw_diagram") {
+        if (attachments.filter((a) => a.kind !== "sheet").length >= 3) return "Three drawings are already under this answer. Do not add more.";
+        const svg = cleanSvg(String(i.svg || ""));
+        if (!svg) return "The drawing was not usable: it must be one complete <svg> element with a viewBox, under 90,000 characters. Fix it and call the tool again, or answer in words.";
+        const legend = (Array.isArray(i.legend) ? i.legend : [])
+          .slice(0, 20)
+          .map((l) => ({ letter: String((l as Record<string, unknown>)?.letter ?? "").slice(0, 3), label: String((l as Record<string, unknown>)?.label ?? "").slice(0, 160) }))
+          .filter((l) => l.letter && l.label);
+        const notes = (Array.isArray(i.notes) ? i.notes : []).slice(0, 10).map((n) => String(n).slice(0, 300));
+        attachments.push({ kind: "drawn", title: String(i.title || "Drawing").slice(0, 120), svg, legend, notes });
+        return "Your drawing is shown under your answer with its legend and notes, marked as drawn by you. Do not repeat the legend in words.";
+      }
+      if (name === "critical_speed") {
+        return JSON.stringify(criticalSpeed({ od: Number(i.od), wall: Number(i.wall), length: Number(i.length), rpm: i.rpm == null ? undefined : Number(i.rpm) }));
+      }
+      if (name === "job_details") {
+        return JSON.stringify(await jobDetails(String(i.job || ""), { fullNames: opts.admin }));
       }
       if (name === "make_spreadsheet") {
         const sheets = (Array.isArray(i.sheets) ? i.sheets : []).slice(0, 8).map((raw) => {

@@ -19,6 +19,9 @@ export async function GET(req: NextRequest) {
       amountPerBuild: week.amountPerBuild,
       online: mine?.online || 0,
       voided: mine?.voided || 0,
+      noPhotos: mine?.noPhotos || 0,
+      photosMin: cfg.photosMin,
+      waiting: (mine?.builds || []).filter((x) => x.photosMissing).map((x) => ({ entryId: x.entryId, job: x.jobNumber, photos: x.photos })),
       amount: mine?.amount || 0,
     },
     { headers: { "Cache-Control": "no-store" } }

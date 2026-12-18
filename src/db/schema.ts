@@ -474,6 +474,22 @@ export const shopReports = pgTable(
   (t) => [index("shop_reports_created_idx").on(t.createdAt)]
 );
 
+/** Photos of the finished build, taken by the technician. The build bonus asks for them. */
+export const buildPhotos = pgTable(
+  "build_photos",
+  {
+    id: serial("id").primaryKey(),
+    entryId: integer("entry_id")
+      .notNull()
+      .references(() => entries.id, { onDelete: "cascade" }),
+    url: text("url").notNull(),
+    uploadedBy: text("uploaded_by").notNull().default(""),
+    uploadedByUserId: integer("uploaded_by_user_id"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => [index("build_photos_entry_idx").on(t.entryId)]
+);
+
 /** Every question a technician asked the assistant and what it answered. */
 export const assistantMessages = pgTable(
   "assistant_messages",

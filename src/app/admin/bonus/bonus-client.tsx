@@ -63,6 +63,11 @@ export function BonusBuilds({ builds, causes }: { builds: BonusBuild[]; causes: 
             <span className={`w-14 text-right font-bold ${b.amount ? "text-emerald-600" : "text-ink-300"}`}>
               {b.amount ? `$${b.amount}` : "—"}
             </span>
+            {b.photosMissing && (
+              <span className="text-[12px] font-semibold text-amber-700">
+                {b.photos ? `${b.photos} photo${b.photos === 1 ? "" : "s"}, needs more` : "No build photos"}
+              </span>
+            )}
             {b.returned ? (
               <button type="button" disabled={busy} onClick={() => undo(b.entryId)} className="text-[12px] font-semibold text-ink-500 hover:text-ink-900 underline">
                 Undo return
@@ -110,11 +115,12 @@ export function BonusBuilds({ builds, causes }: { builds: BonusBuild[]; causes: 
   );
 }
 
-export function BonusSettings({ amount, visible, startKey }: { amount: number; visible: boolean; startKey: string }) {
+export function BonusSettings({ amount, visible, startKey, photosMin }: { amount: number; visible: boolean; startKey: string; photosMin: number }) {
   const router = useRouter();
   const [a, setA] = useState(String(amount));
   const [v, setV] = useState(visible);
   const [s, setS] = useState(startKey);
+  const [p, setP] = useState(String(photosMin));
   const [state, setState] = useState<"" | "saving" | "saved" | "error">("");
 
   const save = async () => {
@@ -122,7 +128,7 @@ export function BonusSettings({ amount, visible, startKey }: { amount: number; v
     const res = await fetch("/api/settings", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ bonusPerOnlineBuild: Math.max(0, Number(a) || 0), bonusVisibleToTechs: v, bonusStartDate: s }),
+      body: JSON.stringify({ bonusPerOnlineBuild: Math.max(0, Number(a) || 0), bonusVisibleToTechs: v, bonusStartDate: s, bonusPhotosMin: Math.max(0, Math.min(12, Math.round(Number(p) || 0))) }),
     });
     setState(res.ok ? "saved" : "error");
     if (res.ok) router.refresh();
@@ -137,6 +143,9 @@ export function BonusSettings({ amount, visible, startKey }: { amount: number; v
         </Field>
         <Field label="Start counting on (empty counts everything)">
           <Input type="date" value={s} onChange={(e) => setS(e.target.value)} />
+        </Field>
+        <Field label="Photos of the finished build a job needs (0 asks for none)">
+          <Input type="number" min={0} max={12} step={1} value={p} onChange={(e) => setP(e.target.value)} />
         </Field>
       </div>
       <Toggle checked={v} onChange={setV} label="Technicians can see their own bonus" />

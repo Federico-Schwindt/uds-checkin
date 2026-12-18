@@ -176,3 +176,78 @@ export async function findJobs(opts: { query?: string; status?: string; limit?: 
     })),
   };
 }
+
+/**
+ * Critical speed of a driveshaft tube, by the formula in the shop's tubing guide:
+ * Nc = 4,720,000 x sqrt(OD^2 + ID^2) / L^2, inches and RPM, with the shaft kept
+ * under 80 percent of it. Worked out here so the assistant never does the sum in its head.
+ */
+export function criticalSpeed(input: { od: number; wall: number; length: number; rpm?: number }) {
+  const { od, wall, length } = input;
+  if (!(od > 0.5 && od <= 8) || !(wall > 0.02 && wall < od / 2) || !(length >= 6 && length <= 200)) {
+    return { error: "Needs a tube outside diameter (0.5 to 8 in), a wall thinner than half of it, and a length of 6 to 200 in." };
+  }
+  const id = od - 2 * wall;
+  const root = Math.sqrt(od * od + id * id);
+  const nc = (4_720_000 * root) / (length * length);
+  const safe = nc * 0.8;
+  const rpm = input.rpm && input.rpm > 0 ? input.rpm : null;
+  return {
+    formula: "Nc = 4,720,000 x sqrt(OD^2 + ID^2) / L^2, from the shop's tubing guide. Steel and aluminum give nearly the same result.",
+    tube: { outside_diameter_in: od, wall_in: wall, inside_diameter_in: Math.round(id * 1000) / 1000, length_in: length },
+    critical_speed_rpm: Math.round(nc),
+    safe_limit_rpm_at_80_percent: Math.round(safe),
+    ...(rpm
+      ? {
+          highest_shaft_rpm_given: rpm,
+          percent_of_critical: Math.round((rpm / nc) * 100),
+          verdict: rpm <= safe ? "Under the 80 percent limit." : rpm < nc ? "Over the 80 percent limit: shorten it, go up in diameter, or split the shaft." : "At or over critical speed: this tube will whip.",
+          longest_length_in_for_that_rpm: Math.floor(Math.sqrt((4_720_000 * root * 0.8) / rpm) * 10) / 10,
+        }
+      : {}),
+    note: "Length is the tube between supports; the shop's table uses weld-to-weld tube length. Shaft RPM is engine RPM divided by the gear ratio in top gear (overdrive makes the shaft turn faster than the engine).",
+  };
+}
+
+/** Everything recorded on one job that helps build the same shaft again. No prices. */
+export async function jobDetails(jobNumber: string, opts: { fullNames: boolean }) {
+  const db = await getDb();
+  const s = await getSettings();
+  const cfg = clockConfig(s);
+  const q = jobNumber.trim().replace(/^#/, "").slice(0, 40);
+  if (!q) return { error: "Give a job number." };
+  const [r] = await db
+    .select({ e: entries, firstName: customers.firstName, lastName: customers.lastName })
+    .from(entries)
+    .leftJoin(customers, eq(entries.customerId, customers.id))
+    .where(and(isNull(entries.deletedAt), ilike(entries.jobNumber, q.replace(/[%_\\]/g, (c) => `\\${c}`))))
+    .limit(1);
+  if (!r) return { error: `No job with the number ${q}.` };
+  const e = r.e;
+  const history = await db.select().from(statusHistory).where(eq(statusHistory.entryId, e.id)).orderBy(asc(statusHistory.createdAt), asc(statusHistory.id));
+  let seconds = 0;
+  for (let i = 0; i < history.length - 1; i++) {
+    if (history[i].toStatus === "Ongoing") seconds += shiftSecondsBetween(new Date(history[i].createdAt), new Date(history[i + 1].createdAt), cfg.workHours, cfg.timezone);
+  }
+  const keep = (o: Record<string, unknown>) => Object.fromEntries(Object.entries(o).filter(([, v]) => v != null && String(v).trim() !== ""));
+  return {
+    job: `#${e.jobNumber || e.id}`,
+    status: e.jobStatus,
+    customer: opts.fullNames ? [r.firstName, r.lastName].filter(Boolean).join(" ") : [r.firstName, (r.lastName || "").slice(0, 1)].filter(Boolean).join(" "),
+    came_in: shopTime(new Date(e.createdAt), cfg.timezone).dateKey,
+    vehicle: keep({
+      year: e.vehicleYear, make: e.vehicleMake, model: e.vehicleModel, drive: e.drive, axle: e.axleLocation, cab: e.cab, bed: e.bedSize || e.bedSizeOther,
+      transmission: [e.transmission, e.transmissionSpeed].filter(Boolean).join(" "), engine: e.engineSize, wheelbase: e.wheelbase, horsepower: e.horsePower,
+      stock: [e.stockVehicle, e.stockVehicleExplain].filter(Boolean).join(": "),
+    }),
+    complaint: [e.complaint, e.complaintOther].filter(Boolean).join(": "),
+    work: keep({
+      labor: [e.laborRequest, e.laborOther].filter(Boolean).join(": "), pieces: e.driveshaftPieces, material: e.driveshaftMaterial, u_joint: e.uJointSerial,
+      shaft_type: e.driveshaftTypeChoice || e.designerType, measurement_a: e.measurementA, measurement_b: e.measurementB, measurement_c: e.measurementC,
+      notes: e.notes, on_hold_reason: e.onHoldReason,
+    }),
+    other_fields: e.custom && typeof e.custom === "object" ? keep(e.custom as Record<string, unknown>) : {},
+    shop_minutes_in_ongoing: seconds ? Math.round(seconds / 60) : null,
+    history: history.map((h) => ({ to: h.toStatus, by: h.changedBy, on: shopTime(new Date(h.createdAt), cfg.timezone).dateKey })),
+  };
+}

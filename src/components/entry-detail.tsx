@@ -30,6 +30,7 @@ import {
 } from "@/components/ui";
 import { EventChip, PointsChip } from "@/components/performance-ui";
 import { EntryHistory } from "@/components/entry-history";
+import { PhotoInput } from "@/components/photo-input";
 import { ScoreEditor, type SuggestedPoints } from "@/components/score-editor";
 import { cn, formatDateTime, formatMoney, formatPhone } from "@/lib/utils";
 import formOptions from "@/lib/form-options.json";
@@ -639,6 +640,8 @@ export function EntryDetail({
         )}
       </Card>
 
+      {!editing && <BuildPhotosCard entryId={id} status={String(entry.jobStatus)} admin={admin} />}
+
       {/* Job quality — admin only */}
       {admin && !editing && (
         <JobQualityCard entryId={id} flags={flags} onChange={load} createdBy={entry.createdByName as string} />
@@ -768,6 +771,96 @@ function SignatureBox({ label, src }: { label: string; src: string }) {
         </div>
       )}
     </div>
+  );
+}
+
+/* ---------------- photos of the finished build ---------------- */
+
+type BuildPhoto = { id: number; url: string; uploadedBy: string; uploadedByUserId: number | null; createdAt: string };
+
+/** Where the technician puts the photos of the finished build. The build bonus waits for them. */
+function BuildPhotosCard({ entryId, status, admin }: { entryId: number; status: string; admin: boolean }) {
+  const [photos, setPhotos] = useState<BuildPhoto[] | null>(null);
+  const [needed, setNeeded] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let alive = true;
+    fetch(`/api/entries/${entryId}/build-photos`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!alive || !d) return;
+        setPhotos(d.photos || []);
+        setNeeded(d.needed || 0);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [entryId]);
+
+  const add = async (photo: string) => {
+    if (!photo) return;
+    setBusy(true);
+    setError("");
+    const res = await fetch(`/api/entries/${entryId}/build-photos`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ photo }) }).catch(() => null);
+    const d = res ? await res.json().catch(() => ({})) : {};
+    if (res?.ok) setPhotos(d.photos || []);
+    else setError(d.error || "The photo did not upload. Try again.");
+    setBusy(false);
+  };
+  const remove = async (photoId: number) => {
+    setBusy(true);
+    setError("");
+    const res = await fetch(`/api/entries/${entryId}/build-photos?photo=${photoId}`, { method: "DELETE" }).catch(() => null);
+    const d = res ? await res.json().catch(() => ({})) : {};
+    if (res?.ok) setPhotos(d.photos || []);
+    else setError(d.error || "Could not take the photo off.");
+    setBusy(false);
+  };
+
+  if (!photos) return null;
+  const short = needed > 0 && photos.length < needed;
+  const finishing = status === "Ongoing" || status === "Completed";
+  return (
+    <Card className={cn("p-5", short && finishing && "border-amber-300")}>
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <h2 className="text-lg font-bold">Photos of the finished build</h2>
+        {needed > 0 && (
+          <span className={cn("text-sm font-semibold", short ? "text-amber-700" : "text-emerald-700")}>
+            {photos.length} of {needed}
+          </span>
+        )}
+      </div>
+      <p className="mt-1 text-sm text-ink-600">
+        {needed > 0
+          ? `Take at least ${needed} when the build is done: the whole shaft, and each end up close.${admin ? " An online order earns its bonus only once they are here." : ""}`
+          : "Take them when the build is done: the whole shaft, and each end up close."}
+      </p>
+      <div className="mt-4 flex flex-wrap gap-3">
+        {photos.map((p) => (
+          <div key={p.id} className="relative">
+            <a href={p.url} target="_blank" rel="noreferrer">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={p.url} alt={`Build photo by ${p.uploadedBy}`} className="h-36 w-36 rounded-md border border-ink-300 object-cover" />
+            </a>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => remove(p.id)}
+              aria-label="Take this photo off"
+              className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-ink-900 text-white flex items-center justify-center"
+            >
+              <X className="w-4 h-4" />
+            </button>
+            <p className="mt-1 text-[12px] text-ink-500 w-36 truncate">{p.uploadedBy}</p>
+          </div>
+        ))}
+        {photos.length < 12 && <PhotoInput value="" onChange={add} label={busy ? "Uploading…" : "Add a build photo"} className="w-36" />}
+      </div>
+      {error && <p className="mt-3 text-sm text-rose-600">{error}</p>}
+    </Card>
   );
 }
 

@@ -3,7 +3,16 @@
 import { useEffect, useState } from "react";
 import { BadgeDollarSign } from "lucide-react";
 
-type Feed = { visible: boolean; amount?: number; online?: number; voided?: number; amountPerBuild?: number };
+type Feed = {
+  visible: boolean;
+  amount?: number;
+  online?: number;
+  voided?: number;
+  amountPerBuild?: number;
+  noPhotos?: number;
+  photosMin?: number;
+  waiting?: Array<{ entryId: number; job: string; photos: number }>;
+};
 
 /** A technician's own bonus for the week. Renders nothing until the owner switches the bonus on for technicians. */
 export function MyBonus() {
@@ -28,6 +37,19 @@ export function MyBonus() {
           {feed.online || 0} online order{feed.online === 1 ? "" : "s"} built · ${feed.amountPerBuild} each
           {feed.voided ? ` · ${feed.voided} taken out for a return` : ""}
         </p>
+        {feed.waiting && feed.waiting.length > 0 && (
+          <p className="mt-1 text-[13px] font-semibold text-amber-800">
+            Waiting for build photos ({feed.photosMin} each):{" "}
+            {feed.waiting.map((w, i) => (
+              <span key={w.entryId}>
+                {i > 0 && ", "}
+                <a href={`/entry/${w.entryId}`} className="underline">
+                  #{w.job}
+                </a>
+              </span>
+            ))}
+          </p>
+        )}
       </div>
       <p className="text-2xl font-extrabold text-emerald-700">${feed.amount || 0}</p>
     </div>

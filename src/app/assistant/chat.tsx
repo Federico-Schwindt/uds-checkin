@@ -1,12 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUp, Download, FileSpreadsheet, Globe, Plus, Printer } from "lucide-react";
+import { ArrowUp, Download, FileSpreadsheet, Globe, Mic, Plus, Printer, Square, Volume2, VolumeX } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { renderDiagram, type DiagramValues } from "@/lib/shaft-diagrams";
+import { storeDrawing } from "@/lib/store-diagrams";
 
 type Attachment =
   | { kind: "diagram"; diagram: string; values: DiagramValues }
+  | { kind: "store"; id: string; values: Record<string, string> }
+  | { kind: "drawn"; title: string; svg: string; legend: Array<{ letter: string; label: string }>; notes: string[] }
   | { kind: "sheet"; index: number; name: string; sheets: number; rows: number };
 type Turn = { id: number; role: "user" | "assistant"; text: string; sources: Array<{ title: string; url: string }>; attachments?: Attachment[] };
 type Thread = { threadId: string; title: string; at: string };
@@ -158,6 +161,102 @@ function DiagramCard({ a }: { a: Extract<Attachment, { kind: "diagram" }> }) {
   );
 }
 
+const plain = (s: string) => s.replace(/[<>&"]/g, "");
+
+/** A drawing shown as an image, with its letters explained beside it. Used for the store's drawings and for the assistant's own. */
+function DrawingCard({
+  title,
+  src,
+  legend,
+  values = {},
+  notes = [],
+  file,
+  byAssistant = false,
+}: {
+  title: string;
+  src: string;
+  legend: Array<{ letter: string; label: string }>;
+  values?: Record<string, string>;
+  notes?: string[];
+  file: string;
+  byAssistant?: boolean;
+}) {
+  const caption = byAssistant
+    ? "Drawn by the assistant for this question. Not to scale: check it against the part before you cut or order."
+    : "The store's own drawing. Not to scale: measure the old part, or the mating part.";
+  const print = () => {
+    const w = window.open("", "_blank");
+    if (!w) return;
+    const abs = src.startsWith("data:") ? src : new URL(src, window.location.origin).href;
+    w.document.write(
+      `<!doctype html><meta charset="utf-8"><title>${plain(title)}</title><body style="font-family:Arial,sans-serif;margin:24px;max-width:1000px"><h2 style="margin:0 0 4px">${plain(title)}</h2><p style="margin:0 0 12px;color:#555">Universal Driveshafts</p><img src="${abs}" style="width:100%" onload="setTimeout(function(){window.print()},150)"><table style="margin-top:14px;border-collapse:collapse;font-size:15px">${legend
+        .map((l) => `<tr><td style="padding:4px 12px 4px 0;font-weight:bold;color:#1246AB">${plain(l.letter)}</td><td style="padding:4px 18px 4px 0">${plain(l.label)}</td><td style="padding:4px 0;border-bottom:1px solid #999;min-width:160px;font-weight:bold">${plain(values[l.letter] || "")}</td></tr>`)
+        .join("")}</table><ol>${notes.map((n) => `<li>${plain(n)}</li>`).join("")}</ol><p style="color:#777;font-size:12px">${caption}</p></body>`
+    );
+    w.document.close();
+  };
+  return (
+    <figure className="mt-4 border border-ink-200 rounded-md overflow-hidden bg-white">
+      <figcaption className="flex items-center gap-2 px-4 py-2.5 border-b-2 border-brand-600">
+        <span className="font-[family-name:var(--font-display)] text-[19px] font-semibold leading-tight">{title}</span>
+        <button type="button" onClick={print} className="ml-auto h-8 px-2.5 inline-flex items-center gap-1.5 rounded-md border border-ink-300 text-[13px] font-semibold hover:bg-ink-50 no-print">
+          <Printer className="w-3.5 h-3.5" /> Print
+        </button>
+        <a href={src} download={file} className="h-8 px-2.5 inline-flex items-center gap-1.5 rounded-md border border-ink-300 text-[13px] font-semibold hover:bg-ink-50 no-print">
+          <Download className="w-3.5 h-3.5" /> Save
+        </a>
+      </figcaption>
+      {/* Shown as an image, so nothing inside the drawing can run in the page. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt={title} className="block w-full h-auto p-2 sm:p-3" />
+      {legend.length > 0 && (
+        <ul className="px-4 pb-3 grid gap-x-6 gap-y-1 sm:grid-cols-2 text-[14.5px] text-ink-800">
+          {legend.map((l) => (
+            <li key={l.letter} className="flex items-baseline gap-2">
+              <span className="w-6 h-6 shrink-0 rounded-full border-[1.5px] border-brand-600 text-brand-600 text-[12.5px] font-bold inline-flex items-center justify-center self-center">{l.letter}</span>
+              <span className="min-w-0">{l.label}</span>
+              {values[l.letter] && <span className="ml-auto font-bold tabular-nums whitespace-nowrap">{values[l.letter]}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+      {notes.length > 0 && (
+        <ol className="px-4 pb-3 pl-9 list-decimal space-y-1 text-[14.5px] text-ink-700">
+          {notes.map((n, i) => (
+            <li key={i}>{n}</li>
+          ))}
+        </ol>
+      )}
+      <p className="px-4 pb-3 text-[12.5px] text-ink-500">{caption}</p>
+    </figure>
+  );
+}
+
+function StoreCard({ a }: { a: Extract<Attachment, { kind: "store" }> }) {
+  const d = storeDrawing(a.id);
+  if (!d) return null;
+  return <DrawingCard title={d.title} src={d.src} legend={d.legend} values={a.values} file={`${a.id.replace(/[^a-z0-9]+/gi, "-")}.svg`} />;
+}
+
+function DrawnCard({ a }: { a: Extract<Attachment, { kind: "drawn" }> }) {
+  const src = useMemo(() => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(a.svg)}`, [a.svg]);
+  return <DrawingCard title={a.title} src={src} legend={a.legend} notes={a.notes} file="drawing.svg" byAssistant />;
+}
+
+type Recognition = { lang: string; interimResults: boolean; continuous: boolean; start: () => void; stop: () => void; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null };
+
+/** What the browser can read aloud: the answer without its Markdown marks. */
+function speakable(text: string): string {
+  return text
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/^\s*\|.*\|\s*$/gm, " ")
+    .replace(/[*_#`>|]/g, "")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 1600);
+}
+
 function SheetCard({ a, messageId }: { a: Extract<Attachment, { kind: "sheet" }>; messageId: number }) {
   return (
     <a
@@ -188,6 +287,64 @@ export function AssistantChat({ firstName, admin = false }: { firstName: string;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const end = useRef<HTMLDivElement>(null);
+  const [listening, setListening] = useState(false);
+  const [aloud, setAloud] = useState(false);
+  const [canListen, setCanListen] = useState(false);
+  const rec = useRef<Recognition | null>(null);
+  const aloudRef = useRef(false);
+
+  useEffect(() => {
+    const w = window as unknown as Record<string, unknown>;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the browser is only known after mount
+    setCanListen(Boolean(w.SpeechRecognition || w.webkitSpeechRecognition));
+    setAloud(window.localStorage.getItem("assistant-aloud") === "1");
+    return () => {
+      rec.current?.stop();
+      window.speechSynthesis?.cancel();
+    };
+  }, []);
+  useEffect(() => {
+    aloudRef.current = aloud;
+  }, [aloud]);
+
+  const say = (text: string) => {
+    if (!aloudRef.current || !("speechSynthesis" in window)) return;
+    const u = new SpeechSynthesisUtterance(speakable(text));
+    u.lang = "en-US";
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+  };
+  const toggleAloud = () => {
+    const next = !aloud;
+    setAloud(next);
+    window.localStorage.setItem("assistant-aloud", next ? "1" : "0");
+    if (!next) window.speechSynthesis?.cancel();
+  };
+  const talk = () => {
+    if (listening) {
+      rec.current?.stop();
+      return;
+    }
+    const w = window as unknown as Record<string, new () => Recognition>;
+    const Ctor = w.SpeechRecognition || w.webkitSpeechRecognition;
+    if (!Ctor) return;
+    const r = new Ctor();
+    r.lang = navigator.language?.startsWith("es") ? "es-US" : "en-US";
+    r.interimResults = true;
+    r.continuous = false;
+    const before = input.trim();
+    r.onresult = (e) => {
+      let heard = "";
+      for (let i = 0; i < e.results.length; i++) heard += e.results[i][0].transcript;
+      setInput([before, heard.trim()].filter(Boolean).join(" "));
+    };
+    r.onend = () => setListening(false);
+    r.onerror = () => setListening(false);
+    rec.current = r;
+    window.speechSynthesis?.cancel();
+    setListening(true);
+    r.start();
+  };
   const starters = admin ? ADMIN_STARTERS : TECH_STARTERS;
 
   const load = useCallback(async (thread?: string) => {
@@ -224,6 +381,7 @@ export function AssistantChat({ firstName, admin = false }: { firstName: string;
       if (!res.ok) throw new Error(data.error || "The assistant could not answer just now.");
       setThreadId(data.threadId);
       setTurns((t) => [...t, data.turn]);
+      say(String(data.turn?.text || ""));
       load();
     } catch (e) {
       setError(e instanceof Error ? e.message : "The assistant could not answer just now.");
@@ -312,7 +470,15 @@ export function AssistantChat({ firstName, admin = false }: { firstName: string;
               <div key={t.id} className="border-l-[3px] border-ink-200 pl-4 text-[15.5px] leading-relaxed text-ink-900 min-w-0">
                 <Rich text={t.text} />
                 {(t.attachments || []).map((a, i) =>
-                  a.kind === "diagram" ? <DiagramCard key={i} a={a} /> : <SheetCard key={i} a={a} messageId={t.id} />
+                  a.kind === "diagram" ? (
+                    <DiagramCard key={i} a={a} />
+                  ) : a.kind === "store" ? (
+                    <StoreCard key={i} a={a} />
+                  ) : a.kind === "drawn" ? (
+                    <DrawnCard key={i} a={a} />
+                  ) : (
+                    <SheetCard key={i} a={a} messageId={t.id} />
+                  )
                 )}
                 {t.sources.length > 0 && (
                   <div className="mt-3 text-[13.5px] text-ink-500">
@@ -363,6 +529,27 @@ export function AssistantChat({ firstName, admin = false }: { firstName: string;
             placeholder={admin ? "Ask about builds, times, a job, or a driveshaft question" : "Ask about a u-joint, a measurement, a vibration"}
             className="flex-1 resize-none rounded-md border border-ink-300 px-4 py-3 text-[15.5px] outline-none focus:border-brand-500 max-h-40"
           />
+          <button
+            type="button"
+            onClick={toggleAloud}
+            aria-pressed={aloud}
+            title={aloud ? "Answers are read aloud. Tap to stop." : "Read answers aloud"}
+            aria-label={aloud ? "Stop reading answers aloud" : "Read answers aloud"}
+            className={cn("h-12 w-12 shrink-0 rounded-md border flex items-center justify-center", aloud ? "border-brand-600 bg-brand-50 text-brand-700" : "border-ink-300 text-ink-600 hover:bg-ink-50")}
+          >
+            {aloud ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
+          </button>
+          {canListen && (
+            <button
+              type="button"
+              onClick={talk}
+              title={listening ? "Stop listening" : "Ask by voice"}
+              aria-label={listening ? "Stop listening" : "Ask by voice"}
+              className={cn("h-12 w-12 shrink-0 rounded-md border flex items-center justify-center", listening ? "border-signal-500 bg-signal-500 text-white" : "border-ink-300 text-ink-600 hover:bg-ink-50")}
+            >
+              {listening ? <Square className="w-4 h-4" /> : <Mic className="w-5 h-5" />}
+            </button>
+          )}
           <button
             type="submit"
             disabled={busy || !input.trim()}

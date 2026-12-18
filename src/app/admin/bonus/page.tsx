@@ -83,6 +83,7 @@ export default async function BonusPage({ searchParams }: { searchParams: Promis
                   <p className="text-lg font-bold">{r.name}</p>
                   <p className="text-[13px] text-ink-500">
                     {r.online} online · {r.shop} shop{r.voided ? ` · ${r.voided} taken out` : ""}
+                    {r.noPhotos ? ` · ${r.noPhotos} waiting for photos` : ""}
                   </p>
                 </div>
                 <p className="text-2xl font-extrabold text-emerald-600">{money(r.amount)}</p>
@@ -93,7 +94,7 @@ export default async function BonusPage({ searchParams }: { searchParams: Promis
         </div>
       )}
 
-      <BonusSettings amount={cfg.amount} visible={cfg.visibleToTechs} startKey={cfg.startKey} />
+      <BonusSettings amount={cfg.amount} visible={cfg.visibleToTechs} startKey={cfg.startKey} photosMin={cfg.photosMin} />
     </div>
   );
 }

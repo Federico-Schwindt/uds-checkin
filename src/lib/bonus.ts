@@ -1,5 +1,5 @@
 import { and, desc, eq, gte, inArray, isNull, lt } from "drizzle-orm";
-import { buildReturns, customers, entries, getDb, statusHistory, users } from "@/db";
+import { buildReturns, buildPhotos, customers, entries, getDb, statusHistory, users } from "@/db";
 import { getSettings, type AppSettings } from "@/lib/settings";
 import { INTEGRATION_ACTOR } from "@/lib/integration";
 import { addDays, shopDayStart, shopTime, DEFAULT_TIMEZONE } from "@/lib/work-hours";
@@ -23,13 +23,14 @@ export function causeLabel(key: string): string {
   return RETURN_CAUSES.find((c) => c.key === key)?.label || key;
 }
 
-export type BonusConfig = { amount: number; visibleToTechs: boolean; startKey: string; timezone: string };
+export type BonusConfig = { amount: number; visibleToTechs: boolean; startKey: string; timezone: string; photosMin: number };
 
 export function bonusConfig(s: Partial<AppSettings>): BonusConfig {
   const amount = Number(s.bonusPerOnlineBuild);
   return {
     amount: isNaN(amount) || amount < 0 ? 5 : amount,
     visibleToTechs: s.bonusVisibleToTechs === true,
+    photosMin: Number.isFinite(Number(s.bonusPhotosMin)) && s.bonusPhotosMin != null ? Math.max(0, Math.min(12, Math.round(Number(s.bonusPhotosMin)))) : 2,
     startKey: /^\d{4}-\d{2}-\d{2}$/.test(String(s.bonusStartDate || "")) ? String(s.bonusStartDate) : "",
     timezone: typeof s.timezone === "string" && s.timezone ? s.timezone : DEFAULT_TIMEZONE,
   };
@@ -50,6 +51,9 @@ export type BonusBuild = {
   completedAt: string;
   /** Set when the build came back; `techFault` is what takes the bonus away. */
   returned: { cause: string; label: string; note: string; techFault: boolean } | null;
+  /** Photos of the finished build on the job, and whether the bonus is waiting for more. */
+  photos: number;
+  photosMissing: boolean;
   amount: number;
 };
 
@@ -59,6 +63,8 @@ export type BonusRow = {
   online: number;
   shop: number;
   voided: number;
+  /** Online builds with no bonus yet because the photos of the finished build are missing. */
+  noPhotos: number;
   amount: number;
   builds: BonusBuild[];
 };
@@ -114,7 +120,7 @@ export async function getBonusRange(fromKey: string, toKeyExclusive: string, opt
     .orderBy(desc(statusHistory.createdAt));
 
   const ids = [...new Set(rows.map((r) => r.entryId))];
-  const [staff, returns, later] = await Promise.all([
+  const [staff, returns, later, photoRows] = await Promise.all([
     db.select({ id: users.id, name: users.name }).from(users),
     ids.length ? db.select().from(buildReturns).where(inArray(buildReturns.entryId, ids)) : Promise.resolve([]),
     // A completion after this range means the job was reopened and finished later: it is counted there.
@@ -124,7 +130,10 @@ export async function getBonusRange(fromKey: string, toKeyExclusive: string, opt
           .from(statusHistory)
           .where(and(inArray(statusHistory.entryId, ids), eq(statusHistory.toStatus, "Completed"), gte(statusHistory.createdAt, to)))
       : Promise.resolve([]),
+    ids.length ? db.select({ entryId: buildPhotos.entryId }).from(buildPhotos).where(inArray(buildPhotos.entryId, ids)) : Promise.resolve([]),
   ]);
+  const photosOf = new Map<number, number>();
+  for (const p of photoRows) photosOf.set(p.entryId, (photosOf.get(p.entryId) || 0) + 1);
   const byName = new Map(staff.map((u) => [u.name.trim().toLowerCase(), u]));
   const byId = new Map(staff.map((u) => [u.id, u]));
   const returnOf = new Map(returns.map((r) => [r.entryId, r]));
@@ -139,16 +148,20 @@ export async function getBonusRange(fromKey: string, toKeyExclusive: string, opt
     if (opts.userId != null && who?.id !== opts.userId) continue;
     const name = who?.name || (r.by || "").trim() || "Not recorded";
     const key = who ? `u${who.id}` : `n${name.toLowerCase()}`;
-    const row = out.get(key) || { userId: who?.id ?? null, name, online: 0, shop: 0, voided: 0, amount: 0, builds: [] };
+    const row = out.get(key) || { userId: who?.id ?? null, name, online: 0, shop: 0, voided: 0, noPhotos: 0, amount: 0, builds: [] };
     const online = r.createdByName === INTEGRATION_ACTOR;
     const ret = returnOf.get(r.entryId);
     const cause = ret ? RETURN_CAUSES.find((c) => c.key === ret.cause) : undefined;
     const techFault = !!cause?.techFault;
-    const counts = online && !techFault && (!countFrom || new Date(r.at) >= countFrom);
+    const inRange = !countFrom || new Date(r.at) >= countFrom;
+    const photos = photosOf.get(r.entryId) || 0;
+    const photosMissing = online && !techFault && inRange && photos < cfg.photosMin;
+    const counts = online && !techFault && inRange && !photosMissing;
     const amount = counts ? cfg.amount : 0;
     if (online) row.online++;
     else row.shop++;
     if (online && techFault) row.voided++;
+    if (photosMissing) row.noPhotos++;
     row.amount += amount;
     row.builds.push({
       entryId: r.entryId,
@@ -158,6 +171,8 @@ export async function getBonusRange(fromKey: string, toKeyExclusive: string, opt
       online,
       completedAt: new Date(r.at).toISOString(),
       returned: ret ? { cause: ret.cause, label: causeLabel(ret.cause), note: ret.note, techFault } : null,
+      photos,
+      photosMissing,
       amount,
     });
     out.set(key, row);

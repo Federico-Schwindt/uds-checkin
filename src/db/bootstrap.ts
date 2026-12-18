@@ -333,6 +333,15 @@ CREATE TABLE IF NOT EXISTS build_returns (
   created_at TIMESTAMP NOT NULL DEFAULT now()
 );
 CREATE UNIQUE INDEX IF NOT EXISTS build_returns_entry_idx ON build_returns (entry_id);
+CREATE TABLE IF NOT EXISTS build_photos (
+  id SERIAL PRIMARY KEY,
+  entry_id INTEGER NOT NULL REFERENCES entries(id) ON DELETE CASCADE,
+  url TEXT NOT NULL,
+  uploaded_by TEXT NOT NULL DEFAULT '',
+  uploaded_by_user_id INTEGER,
+  created_at TIMESTAMP NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS build_photos_entry_idx ON build_photos (entry_id);
 `;
 
 const DEFAULT_SETTINGS: Record<string, unknown> = {
@@ -419,6 +428,8 @@ const DEFAULT_SETTINGS: Record<string, unknown> = {
   bonusVisibleToTechs: false,
   /** "YYYY-MM-DD": builds completed before this day are listed but pay nothing. Empty counts everything. */
   bonusStartDate: "",
+  // photos of the finished build a job needs before its bonus counts; 0 asks for none (owner, 2026-12-18)
+  bonusPhotosMin: 2,
   // WhatsApp through the same Twilio account as SMS
   whatsappEnabled: false,
   whatsappFrom: "",

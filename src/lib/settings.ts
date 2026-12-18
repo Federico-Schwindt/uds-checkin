@@ -80,6 +80,7 @@ export type AppSettings = {
   bonusPerOnlineBuild: number;
   bonusVisibleToTechs: boolean;
   bonusStartDate: string;
+  bonusPhotosMin: number;
   /** Opens the shop TV board without a sign-in. */
   tvKey: string;
 };
