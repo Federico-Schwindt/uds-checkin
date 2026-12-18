@@ -27,7 +27,7 @@ const ALLOWED_KEYS: Array<keyof AppSettings> = [
   "jobClockNotifyPhone", "jobClockNotifyEmail",
   "bonusPerOnlineBuild", "bonusVisibleToTechs", "bonusStartDate",
   "reportsEnabled",
-  "assistantEnabled", "anthropicApiKey", "assistantDailyLimit", "assistantWebSearch",
+  "assistantEnabled", "anthropicApiKey", "assistantDailyLimit", "assistantWebSearch", "assistantModel",
   "whatsappEnabled", "whatsappFrom", "whatsappCheckinTemplateSid", "whatsappManagerTemplateSid",
 ];
 

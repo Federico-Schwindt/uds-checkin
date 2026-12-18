@@ -76,6 +76,7 @@ export type AppSettings = {
   anthropicApiKey: string;
   assistantDailyLimit: number;
   assistantWebSearch: boolean;
+  assistantModel: string;
   bonusPerOnlineBuild: number;
   bonusVisibleToTechs: boolean;
   bonusStartDate: string;

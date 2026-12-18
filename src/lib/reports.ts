@@ -6,7 +6,7 @@ import { sendEmail, sendStaffMessage } from "@/lib/notify";
 import { clockConfig, getJobClocks } from "@/lib/job-clock";
 import { formatDuration, reasonLabel } from "@/lib/job-clock-shared";
 import { getBonusRange, listReturns, weekStartKey } from "@/lib/bonus";
-import { assistantConfig, ASSISTANT_MODEL } from "@/lib/assistant";
+import { assistantConfig } from "@/lib/assistant";
 import { addDays, formatDateKey, parseHhMm, scheduleForDay, shopDayStart, shopTime, weekdayOf } from "@/lib/work-hours";
 
 /**
@@ -145,7 +145,7 @@ export async function buildWeekly(now: Date = new Date(), weekKey?: string): Pro
     try {
       const client = new Anthropic({ apiKey: ai.apiKey, timeout: 120_000, maxRetries: 1 });
       const res = await client.messages.create({
-        model: ASSISTANT_MODEL,
+        model: ai.model,
         max_tokens: 4000,
         output_config: { effort: "medium" },
         system:

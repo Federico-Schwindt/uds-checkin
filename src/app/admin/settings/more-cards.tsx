@@ -12,6 +12,8 @@ type Props = {
 };
 
 /** The technicians' assistant: on/off, its Claude key, and what it may cost per person per day. */
+import { ASSISTANT_MODELS, DEFAULT_ASSISTANT_MODEL } from "@/lib/assistant-models";
+
 export function AssistantCard({ str, num, bool, set }: Props) {
   return (
     <Card className="p-5">
@@ -20,10 +22,11 @@ export function AssistantCard({ str, num, bool, set }: Props) {
           <Sparkles className="w-5 h-5" />
         </span>
         <div className="min-w-0">
-          <h2 className="font-bold text-ink-900">Technicians&apos; assistant</h2>
+          <h2 className="font-bold text-ink-900">Assistant</h2>
           <p className="text-[13px] text-ink-500">
-            Answers driveshaft questions from the shop&apos;s own guides and u-joint chart, and can look things up on the web
-            for driveshaft work only. Runs on Claude Opus 5.5. The Monday report uses the same key for its written summary.
+            Answers driveshaft questions from the shop&apos;s own guides and u-joint chart, shows measuring drawings, makes
+            Excel files, and reads the shop&apos;s numbers: the whole shop for the admin, their own builds for a technician.
+            Questions and the records it reads are sent to Anthropic to be answered. The Monday report uses the same key.
           </p>
         </div>
       </div>
@@ -47,6 +50,21 @@ export function AssistantCard({ str, num, bool, set }: Props) {
             placeholder="40"
             className="h-10"
           />
+        </Field>
+      </div>
+      <div className="mt-4">
+        <Field label="Model" hint={ASSISTANT_MODELS.find((m) => m.id === (str("assistantModel") || DEFAULT_ASSISTANT_MODEL))?.note}>
+          <select
+            value={str("assistantModel") || DEFAULT_ASSISTANT_MODEL}
+            onChange={(e) => set("assistantModel", e.target.value)}
+            className="h-10 w-full sm:w-72 rounded-md border border-ink-300 bg-white px-3 text-[15px] outline-none focus:border-brand-500"
+          >
+            {ASSISTANT_MODELS.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.label}
+              </option>
+            ))}
+          </select>
         </Field>
       </div>
       <div className="mt-4">

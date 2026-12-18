@@ -486,6 +486,8 @@ export const assistantMessages = pgTable(
     content: text("content").notNull().default(""),
     /** Web pages the answer cited: [{ title, url }]. */
     sources: jsonb("sources"),
+    /** Drawings shown and spreadsheets made with the answer. */
+    attachments: jsonb("attachments"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
   (t) => [index("assistant_messages_thread_idx").on(t.userId, t.threadId), index("assistant_messages_created_idx").on(t.createdAt)]

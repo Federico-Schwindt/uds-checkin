@@ -109,6 +109,13 @@ export const ADMIN_SCREENS: Screen[] = [
     admin: true,
   },
   {
+    href: "/admin/assistant",
+    label: "Assistant",
+    purpose: "Ask about the shop's numbers or about driveshaft work. It reads the jobs, the times and the builds for you.",
+    group: "daily",
+    admin: true,
+  },
+  {
     href: "/admin/returns",
     label: "Returns",
     purpose: "Builds that came back: who built each one and why it returned.",

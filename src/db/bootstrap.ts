@@ -413,6 +413,7 @@ const DEFAULT_SETTINGS: Record<string, unknown> = {
   anthropicApiKey: "",
   assistantDailyLimit: 40,
   assistantWebSearch: true,
+  assistantModel: "claude-opus-5-5",
   // build bonus: paid per online order built; technicians see nothing until bonusVisibleToTechs (owner, 2026-12-17)
   bonusPerOnlineBuild: 5,
   bonusVisibleToTechs: false,
@@ -639,6 +640,7 @@ export async function bootstrap(db: Db) {
   // Micro-migration: JSONB bag for admin-defined custom field values.
   await db.execute(sql.raw("ALTER TABLE status_history ADD COLUMN IF NOT EXISTS changed_by_user_id INTEGER"));
   await db.execute(sql.raw("ALTER TABLE entries ADD COLUMN IF NOT EXISTS custom JSONB"));
+  await db.execute(sql.raw("ALTER TABLE assistant_messages ADD COLUMN IF NOT EXISTS attachments JSONB"));
 
   // Micro-migration: soft-delete marker for entries.
   await db.execute(sql.raw("ALTER TABLE entries ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMP"));

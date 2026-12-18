@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
   const body = (await req.json().catch(() => ({}))) as { message?: string; threadId?: string };
   const threadId = /^[a-f0-9-]{36}$/.test(body.threadId || "") ? (body.threadId as string) : randomUUID();
   try {
-    const turn = await askAssistant({ userId: session.uid, userName: session.name, threadId, message: String(body.message || "") });
+    const turn = await askAssistant({ userId: session.uid, userName: session.name, admin: session.role === "admin", threadId, message: String(body.message || "") });
     return NextResponse.json({ threadId, turn });
   } catch (err) {
     if (err instanceof AssistantError) return NextResponse.json({ error: err.message }, { status: err.status });

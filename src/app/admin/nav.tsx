@@ -36,6 +36,7 @@ const ICONS: Record<string, typeof Settings> = {
   "/admin/bonus": BadgeDollarSign,
   "/admin/returns": Undo2,
   "/admin/reports": FileBarChart,
+  "/admin/assistant": MessageSquareText,
   "/admin/attendance": CalendarClock,
   "/admin/requests": Inbox,
   "/admin/announcements": Megaphone,
