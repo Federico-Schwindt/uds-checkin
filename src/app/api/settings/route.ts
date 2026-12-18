@@ -7,7 +7,7 @@ import { sessionFromRequest } from "@/lib/session";
 import { actorLabel } from "@/lib/auth";
 
 /** Human labels for what changed, keeping secret values out of the log. */
-const SECRET_KEYS = new Set(["twilioAuthToken", "smtpPass", "imapPass"]);
+const SECRET_KEYS = new Set(["twilioAuthToken", "smtpPass", "imapPass", "anthropicApiKey"]);
 
 export async function GET() {
   const s = await getSettings();
@@ -25,6 +25,9 @@ const ALLOWED_KEYS: Array<keyof AppSettings> = [
   "celebrationLeadDays",
   "jobClockEnabled", "jobClockThresholdMinutes", "jobClockEscalateMinutes", "jobClockStartAt",
   "jobClockNotifyPhone", "jobClockNotifyEmail",
+  "bonusPerOnlineBuild", "bonusVisibleToTechs", "bonusStartDate",
+  "reportsEnabled",
+  "assistantEnabled", "anthropicApiKey", "assistantDailyLimit", "assistantWebSearch",
   "whatsappEnabled", "whatsappFrom", "whatsappCheckinTemplateSid", "whatsappManagerTemplateSid",
 ];
 

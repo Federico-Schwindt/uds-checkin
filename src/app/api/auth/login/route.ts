@@ -7,6 +7,7 @@ import { getSettings, toShopConfig } from "@/lib/settings";
 import { checkWorkHours, shiftEndTimestamp } from "@/lib/work-hours";
 import { recordArrival } from "@/lib/attendance";
 import { logActivity } from "@/lib/audit";
+import { GATE_COOKIE, gatePassed } from "@/lib/gate";
 
 // Simple in-memory throttle: 10 attempts per IP per minute.
 const attempts = new Map<string, { count: number; resetAt: number }>();
@@ -29,6 +30,10 @@ export async function POST(req: NextRequest) {
   const password = String(body.password || "");
   if (!username || !password) {
     return NextResponse.json({ error: "Enter your username and password" }, { status: 400 });
+  }
+
+  if (!gatePassed(await getSettings(), req.cookies.get(GATE_COOKIE)?.value)) {
+    return NextResponse.json({ error: "Enter the shop password first.", gate: true }, { status: 401 });
   }
 
   const db = await getDb();

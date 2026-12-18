@@ -437,6 +437,60 @@ export const jobCheckins = pgTable(
   ]
 );
 
+/**
+ * A build that came back, and why. One row per job. The cause decides whether
+ * the builder keeps the bonus for it (src/lib/bonus.ts).
+ */
+export const buildReturns = pgTable(
+  "build_returns",
+  {
+    id: serial("id").primaryKey(),
+    entryId: integer("entry_id")
+      .notNull()
+      .references(() => entries.id, { onDelete: "cascade" }),
+    cause: text("cause").notNull().default("other"),
+    note: text("note").notNull().default(""),
+    /** The store's RMA number, when the return was opened on the website. */
+    rmaNumber: text("rma_number").notNull().default(""),
+    createdBy: text("created_by").notNull().default(""),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("build_returns_entry_idx").on(t.entryId)]
+);
+
+/** Briefs and weekly reports sent to the owner, kept so they can be read again. */
+export const shopReports = pgTable(
+  "shop_reports",
+  {
+    id: serial("id").primaryKey(),
+    kind: text("kind").notNull(), // open | close | weekly
+    periodKey: text("period_key").notNull().default(""),
+    title: text("title").notNull().default(""),
+    body: text("body").notNull().default(""),
+    data: jsonb("data"),
+    delivery: text("delivery").notNull().default(""),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => [index("shop_reports_created_idx").on(t.createdAt)]
+);
+
+/** Every question a technician asked the assistant and what it answered. */
+export const assistantMessages = pgTable(
+  "assistant_messages",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id").notNull(),
+    userName: text("user_name").notNull().default(""),
+    threadId: text("thread_id").notNull(),
+    role: text("role").notNull(), // user | assistant
+    content: text("content").notNull().default(""),
+    /** Web pages the answer cited: [{ title, url }]. */
+    sources: jsonb("sources"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => [index("assistant_messages_thread_idx").on(t.userId, t.threadId), index("assistant_messages_created_idx").on(t.createdAt)]
+);
+
 export const messageTemplates = pgTable(
   "message_templates",
   {

@@ -300,6 +300,39 @@ CREATE TABLE IF NOT EXISTS job_checkins (
 CREATE INDEX IF NOT EXISTS job_checkins_entry_idx ON job_checkins (entry_id);
 CREATE INDEX IF NOT EXISTS job_checkins_user_idx ON job_checkins (user_id);
 CREATE UNIQUE INDEX IF NOT EXISTS job_checkins_entry_round_idx ON job_checkins (entry_id, round);
+CREATE TABLE IF NOT EXISTS shop_reports (
+  id SERIAL PRIMARY KEY,
+  kind TEXT NOT NULL,
+  period_key TEXT NOT NULL DEFAULT '',
+  title TEXT NOT NULL DEFAULT '',
+  body TEXT NOT NULL DEFAULT '',
+  data JSONB,
+  delivery TEXT NOT NULL DEFAULT '',
+  created_at TIMESTAMP NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS shop_reports_created_idx ON shop_reports (created_at);
+CREATE TABLE IF NOT EXISTS assistant_messages (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL,
+  user_name TEXT NOT NULL DEFAULT '',
+  thread_id TEXT NOT NULL,
+  role TEXT NOT NULL,
+  content TEXT NOT NULL DEFAULT '',
+  sources JSONB,
+  created_at TIMESTAMP NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS assistant_messages_thread_idx ON assistant_messages (user_id, thread_id);
+CREATE INDEX IF NOT EXISTS assistant_messages_created_idx ON assistant_messages (created_at);
+CREATE TABLE IF NOT EXISTS build_returns (
+  id SERIAL PRIMARY KEY,
+  entry_id INTEGER NOT NULL REFERENCES entries(id) ON DELETE CASCADE,
+  cause TEXT NOT NULL DEFAULT 'other',
+  note TEXT NOT NULL DEFAULT '',
+  rma_number TEXT NOT NULL DEFAULT '',
+  created_by TEXT NOT NULL DEFAULT '',
+  created_at TIMESTAMP NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS build_returns_entry_idx ON build_returns (entry_id);
 `;
 
 const DEFAULT_SETTINGS: Record<string, unknown> = {
@@ -371,6 +404,20 @@ const DEFAULT_SETTINGS: Record<string, unknown> = {
   jobClockNotifyPhone: "",
   jobClockNotifyEmail: "",
   jobClockLastTickAt: "",
+  shopPasswordHash: "",
+  // morning brief, end-of-day and Monday report, to jobClockNotifyPhone / jobClockNotifyEmail
+  reportsEnabled: false,
+  reportsLastSent: {},
+  // technicians' assistant (Claude); the key can also come from ANTHROPIC_API_KEY in the environment
+  assistantEnabled: false,
+  anthropicApiKey: "",
+  assistantDailyLimit: 40,
+  assistantWebSearch: true,
+  // build bonus: paid per online order built; technicians see nothing until bonusVisibleToTechs (owner, 2026-12-17)
+  bonusPerOnlineBuild: 5,
+  bonusVisibleToTechs: false,
+  /** "YYYY-MM-DD": builds completed before this day are listed but pay nothing. Empty counts everything. */
+  bonusStartDate: "",
   // WhatsApp through the same Twilio account as SMS
   whatsappEnabled: false,
   whatsappFrom: "",

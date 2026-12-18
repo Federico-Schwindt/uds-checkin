@@ -68,6 +68,17 @@ export type AppSettings = {
   whatsappFrom: string;
   whatsappCheckinTemplateSid: string;
   whatsappManagerTemplateSid: string;
+  /** scrypt hash of the shared shop password; empty means no gate before sign-in. */
+  shopPasswordHash: string;
+  reportsEnabled: boolean;
+  reportsLastSent: Record<string, string>;
+  assistantEnabled: boolean;
+  anthropicApiKey: string;
+  assistantDailyLimit: number;
+  assistantWebSearch: boolean;
+  bonusPerOnlineBuild: number;
+  bonusVisibleToTechs: boolean;
+  bonusStartDate: string;
   /** Opens the shop TV board without a sign-in. */
   tvKey: string;
 };
@@ -142,6 +153,8 @@ export function maskSecrets(s: AppSettings): AppSettings {
   return {
     ...s,
     tvKey: "",
+    shopPasswordHash: s.shopPasswordHash ? "set" : "",
+    anthropicApiKey: s.anthropicApiKey ? "••••••••" : "",
     twilioAuthToken: s.twilioAuthToken ? "••••••••" : "",
     smtpPass: s.smtpPass ? "••••••••" : "",
     imapPass: s.imapPass ? "••••••••" : "",

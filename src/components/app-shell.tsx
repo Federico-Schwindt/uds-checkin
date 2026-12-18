@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Briefcase, BookOpen, Gauge, LogOut, Settings } from "lucide-react";
+import { Briefcase, BookOpen, Gauge, LogOut, Settings, Sparkles } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { SignOutButton } from "@/components/sign-out-button";
 import { FLOOR_SCREENS, type Screen } from "@/lib/app-map";
@@ -10,6 +10,7 @@ const ICONS: Record<string, typeof Gauge> = {
   "/": Briefcase,
   "/tech": Gauge,
   "/help": BookOpen,
+  "/assistant": Sparkles,
 };
 
 /**

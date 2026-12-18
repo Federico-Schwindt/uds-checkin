@@ -1,0 +1,35 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { BadgeDollarSign } from "lucide-react";
+
+type Feed = { visible: boolean; amount?: number; online?: number; voided?: number; amountPerBuild?: number };
+
+/** A technician's own bonus for the week. Renders nothing until the owner switches the bonus on for technicians. */
+export function MyBonus() {
+  const [feed, setFeed] = useState<Feed | null>(null);
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/tech/bonus", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((f) => alive && setFeed(f))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+  if (!feed?.visible) return null;
+  return (
+    <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 flex items-center gap-4">
+      <BadgeDollarSign className="w-7 h-7 text-emerald-600 shrink-0" />
+      <div className="min-w-0 flex-1">
+        <p className="font-bold text-emerald-900">My build bonus this week</p>
+        <p className="text-[13px] text-emerald-800">
+          {feed.online || 0} online order{feed.online === 1 ? "" : "s"} built · ${feed.amountPerBuild} each
+          {feed.voided ? ` · ${feed.voided} taken out for a return` : ""}
+        </p>
+      </div>
+      <p className="text-2xl font-extrabold text-emerald-700">${feed.amount || 0}</p>
+    </div>
+  );
+}

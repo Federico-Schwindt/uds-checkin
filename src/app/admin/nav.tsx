@@ -20,6 +20,9 @@ import {
   Briefcase,
   BookOpen,
   Timer,
+  BadgeDollarSign,
+  Undo2,
+  FileBarChart,
 } from "lucide-react";
 import { GROUP_LABEL, groupedAdminScreens } from "@/lib/app-map";
 import { cn } from "@/lib/utils";
@@ -30,6 +33,9 @@ const ICONS: Record<string, typeof Settings> = {
   "/admin/entries": ClipboardList,
   "/admin/schedule": CalendarRange,
   "/admin/team": Users,
+  "/admin/bonus": BadgeDollarSign,
+  "/admin/returns": Undo2,
+  "/admin/reports": FileBarChart,
   "/admin/attendance": CalendarClock,
   "/admin/requests": Inbox,
   "/admin/announcements": Megaphone,

@@ -259,6 +259,8 @@ export async function tickJobClock(now: Date = new Date()): Promise<TickResult> 
 
 /** Runs a pass at most once a minute, from whatever screen happens to be open. */
 export async function maybeTickJobClock(now: Date = new Date()): Promise<void> {
+  // The same polling screens carry the owner's reports; loaded lazily because reports read the clocks.
+  import("@/lib/reports").then((m) => m.maybeSendReports(now)).catch((err) => console.error("reports check failed", err));
   const s = await getSettings();
   if (s.jobClockEnabled !== true) return;
   const last = s.jobClockLastTickAt ? new Date(s.jobClockLastTickAt).getTime() : 0;

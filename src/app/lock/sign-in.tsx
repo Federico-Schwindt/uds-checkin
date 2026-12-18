@@ -51,6 +51,8 @@ export function SignIn() {
     setLoadFailed(false);
     try {
       const res = await fetch("/api/auth/profiles", { cache: "no-store" });
+      // The shop password was changed or has expired on this device: go back to asking for it.
+      if (res.status === 401) return window.location.reload();
       if (!res.ok) throw new Error(String(res.status));
       const j = await res.json();
       setProfiles(j.profiles || []);

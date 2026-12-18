@@ -73,7 +73,6 @@ export function TvBoard({ boardKey }: { boardKey: string }) {
   }, [boardKey]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- state updates happen after the fetch resolves
     load();
     const poll = setInterval(load, 5000);
     const second = setInterval(() => setNowMs(Date.now()), 1000);
