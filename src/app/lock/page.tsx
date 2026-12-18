@@ -1,32 +1,51 @@
 import { Suspense } from "react";
-import { Logo } from "@/components/logo";
 import { cookies } from "next/headers";
+import { Logo } from "@/components/logo";
 import { SignIn } from "./sign-in";
 import { Gate } from "./gate";
 import { getSettings } from "@/lib/settings";
 import { GATE_COOKIE, gatePassed } from "@/lib/gate";
+import { describeWorkHours, normalizeWorkHours } from "@/lib/work-hours";
 
-export const metadata = { title: "Sign in | UDS Check-In" };
+export const metadata = { title: "Sign in | UDS Workstation" };
 // Never prerendered or cached: a stale copy of this page after a deploy is
 // exactly what leaves someone staring at a sign-in screen that does nothing.
 export const dynamic = "force-dynamic";
 
 export default async function LockPage() {
-  const passed = gatePassed(await getSettings(), (await cookies()).get(GATE_COOKIE)?.value);
+  const s = await getSettings();
+  const passed = gatePassed(s, (await cookies()).get(GATE_COOKIE)?.value);
+  const hours = describeWorkHours(normalizeWorkHours(s.workHours));
   return (
-    <main className="min-h-dvh flex items-center justify-center bg-[#060a13] px-4 py-8 relative overflow-hidden">
-      {/* brand accent glows */}
-      <div className="pointer-events-none absolute inset-0 [background:radial-gradient(60%_50%_at_15%_-10%,rgba(47,107,255,.35),transparent_65%),radial-gradient(50%_45%_at_100%_110%,rgba(139,92,246,.22),transparent_60%)]" />
-      <div className="pointer-events-none absolute inset-0 opacity-60 [background-image:linear-gradient(rgba(255,255,255,.04)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.04)_1px,transparent_1px)] [background-size:56px_56px] [mask-image:linear-gradient(180deg,#000,transparent_80%)]" />
-      
+    <main className="min-h-dvh grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] bg-white">
+      {/* the brand side: solid blue, the logo's red as a rule */}
+      <section className="bg-brand-600 text-white px-6 py-7 sm:px-10 lg:px-14 lg:py-12 flex flex-col border-b-4 lg:border-b-0 lg:border-r-4 border-signal-500">
+        <Logo variant="white" className="h-9 sm:h-10 self-start" />
+        <div className="hidden lg:block mt-auto">
+          <h1 className="font-display text-6xl font-semibold leading-[0.95] tracking-tight">Shop workstation</h1>
+          <p className="mt-5 text-lg text-brand-100 max-w-md">
+            Check-ins, work orders and the bench clock for the shop in Odessa, Florida.
+          </p>
+          <dl className="mt-10 border-t border-white/25 text-[15px]">
+            {hours.map((h) => {
+              const cut = h.indexOf(" ");
+              return (
+                <div key={h} className="flex justify-between py-2.5 border-b border-white/25">
+                  <dt className="text-brand-100">{h.slice(0, cut)}</dt>
+                  <dd className="font-medium">{h.slice(cut + 1)}</dd>
+                </div>
+              );
+            })}
+          </dl>
+        </div>
+      </section>
 
-      <div className="relative w-full max-w-sm animate-fade-up">
-        <div className="bg-white rounded-3xl shadow-[0_30px_80px_-20px_rgba(47,107,255,.45)] ring-1 ring-white/10 p-7 sm:p-8">
-          <div className="text-center mb-6">
-            <Logo className="h-10 sm:h-11 mx-auto mb-5" />
-            <h1 className="text-lg font-bold tracking-tight text-ink-900">Shop Workstation</h1>
-            <p className="text-ink-500 mt-1 text-sm">{passed ? "Choose your profile to sign in" : "Enter the shop password to continue"}</p>
-          </div>
+      <section className="flex items-center justify-center px-5 py-10 sm:px-10">
+        <div className="w-full max-w-sm">
+          <h2 className="font-display text-4xl font-semibold tracking-tight text-ink-900">{passed ? "Sign in" : "Shop password"}</h2>
+          <p className="text-ink-500 mt-1.5 mb-7">
+            {passed ? "Choose your profile to sign in" : "Enter the shop password to continue"}
+          </p>
           {passed ? (
             <Suspense>
               <SignIn />
@@ -34,9 +53,9 @@ export default async function LockPage() {
           ) : (
             <Gate />
           )}
+          <p className="text-xs text-ink-400 mt-8">Staff access only</p>
         </div>
-        <p className="text-center text-xs text-slate-400 mt-5">Universal Driveshafts · Odessa, Florida · Staff access only</p>
-      </div>
+      </section>
     </main>
   );
 }

@@ -26,7 +26,11 @@
   --color-ink-900: #131b2b;
   --color-ink-950: #0a0f1c;
 
-  --font-sans: var(--font-poppins);
+  --font-sans: var(--font-barlow);
+  --font-display: var(--font-barlow-condensed);
+  /* The red of the logo. Used for one thing only: something needs attention. */
+  --color-signal-500: #e11b22;
+  --color-signal-600: #c0151c;
   --font-mono: ui-monospace, "SF Mono", "Cascadia Code", monospace;
 
   /* Hairline surfaces, not floating brochure cards. Only things that genuinely
