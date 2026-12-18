@@ -124,7 +124,7 @@ export function ScoreEditor({
             type="button"
             onClick={() => setMode(key)}
             className={cn(
-              "h-11 rounded-xl border font-semibold text-sm transition-all active:scale-[0.98] inline-flex items-center justify-center gap-2",
+              "h-11 rounded-md border font-semibold text-sm transition-all active:scale-[0.98] inline-flex items-center justify-center gap-2",
               mode === key
                 ? key === "add"
                   ? "border-emerald-500 bg-emerald-50 text-emerald-700"
@@ -140,7 +140,7 @@ export function ScoreEditor({
       </div>
 
       {/* Live preview: score now → score after */}
-      <div className="rounded-2xl border border-ink-200 bg-ink-50 p-4">
+      <div className="rounded-lg border border-ink-200 bg-ink-50 p-4">
         <div className="flex items-center justify-center gap-4 sm:gap-7">
           <Reading label="Score now" value={currentScore} />
           <div className="text-center shrink-0">
@@ -174,7 +174,7 @@ export function ScoreEditor({
               <button
                 type="button"
                 onClick={() => setAmount((a) => Math.max(0, a - 1))}
-                className="w-10 h-10 shrink-0 rounded-xl border border-ink-300 bg-white text-ink-700 hover:bg-ink-100 flex items-center justify-center"
+                className="w-10 h-10 shrink-0 rounded-md border border-ink-300 bg-white text-ink-700 hover:bg-ink-100 flex items-center justify-center"
                 aria-label="One point less"
               >
                 <Minus className="w-4 h-4" />
@@ -194,7 +194,7 @@ export function ScoreEditor({
               <button
                 type="button"
                 onClick={() => setAmount((a) => Math.min(100, a + 1))}
-                className="w-10 h-10 shrink-0 rounded-xl border border-ink-300 bg-white text-ink-700 hover:bg-ink-100 flex items-center justify-center"
+                className="w-10 h-10 shrink-0 rounded-md border border-ink-300 bg-white text-ink-700 hover:bg-ink-100 flex items-center justify-center"
                 aria-label="One point more"
               >
                 <Plus className="w-4 h-4" />
@@ -221,7 +221,7 @@ export function ScoreEditor({
                 type="button"
                 onClick={() => pickSeverity(s)}
                 className={cn(
-                  "rounded-xl border px-3 py-2.5 text-left transition-all active:scale-[0.98]",
+                  "rounded-md border px-3 py-2.5 text-left transition-all active:scale-[0.98]",
                   severity === s
                     ? s === "critical"
                       ? "border-rose-500 bg-rose-50"

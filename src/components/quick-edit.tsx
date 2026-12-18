@@ -124,10 +124,10 @@ export function FloatingPanel({
         aria-label={title}
         className={cn(
           "fixed z-[71] bg-white shadow-pop flex flex-col overscroll-contain",
-          spot.mode === "sheet" && "inset-x-0 bottom-0 rounded-t-2xl max-h-[88vh] animate-sheet-up",
+          spot.mode === "sheet" && "inset-x-0 bottom-0 rounded-t-lg max-h-[88vh] animate-sheet-up",
           spot.mode === "modal" &&
-            "left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(36rem,calc(100vw-2rem))] max-h-[86vh] rounded-2xl animate-fade-up",
-          spot.mode === "anchored" && "rounded-xl border border-ink-200 animate-fade-up"
+            "left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(36rem,calc(100vw-2rem))] max-h-[86vh] rounded-lg animate-fade-up",
+          spot.mode === "anchored" && "rounded-md border border-ink-200 animate-fade-up"
         )}
         style={
           spot.mode === "anchored"
@@ -149,7 +149,7 @@ export function FloatingPanel({
           </div>
         )}
         <div className={cn("overflow-y-auto overscroll-contain", overlay ? "p-4" : "p-1.5")}>{children}</div>
-        {footer && <div className="shrink-0 border-t border-ink-100 p-2.5 bg-ink-50/60 rounded-b-2xl">{footer}</div>}
+        {footer && <div className="shrink-0 border-t border-ink-100 p-2.5 bg-ink-50/60 rounded-b-lg">{footer}</div>}
       </div>
     </div>,
     document.body
@@ -204,7 +204,7 @@ function EditRow({ label, children }: { label: string; children: React.ReactNode
 }
 
 const fieldBase =
-  "w-full h-11 px-3 rounded-xl border border-ink-300 bg-white text-[15px] text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/25";
+  "w-full h-11 px-3 rounded-md border border-ink-300 bg-white text-[15px] text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/25";
 
 function PanelInput(props: React.InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={cn(fieldBase, props.className)} />;
@@ -822,7 +822,7 @@ export function RowEditor({
         </EditRow>
 
         {statusChanging && (
-          <label className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-ink-50 border border-ink-200 text-sm text-ink-700 cursor-pointer select-none">
+          <label className="flex items-center gap-2.5 px-3 py-2.5 rounded-md bg-ink-50 border border-ink-200 text-sm text-ink-700 cursor-pointer select-none">
             <input
               type="checkbox"
               checked={notify}

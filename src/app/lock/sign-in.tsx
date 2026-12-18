@@ -158,7 +158,7 @@ export function SignIn() {
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
-              className="mt-1.5 w-full h-12 px-3.5 rounded-xl border border-ink-300 bg-white text-[15px] placeholder:text-ink-400 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/25"
+              className="mt-1.5 w-full h-12 px-3.5 rounded-md border border-ink-300 bg-white text-[15px] placeholder:text-ink-400 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/25"
             />
           </label>
         )}
@@ -166,7 +166,7 @@ export function SignIn() {
         {manual && !username ? (
           <p className="text-center text-[13px] font-semibold text-ink-600 mb-3">Type your username first</p>
         ) : locked && shop ? (
-          <p className="rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[13px] px-3.5 py-2.5">
+          <p className="rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-[13px] px-3.5 py-2.5">
             {shop.reason || "Sign-in is closed outside working hours."}
           </p>
         ) : (
@@ -194,7 +194,7 @@ export function SignIn() {
                   spellCheck={false}
                   disabled={busy}
                   placeholder="Enter your password"
-                  className="w-full h-14 pl-4 pr-12 rounded-xl border border-ink-300 bg-white text-[17px] placeholder:text-ink-400 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/25"
+                  className="w-full h-14 pl-4 pr-12 rounded-md border border-ink-300 bg-white text-[17px] placeholder:text-ink-400 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/25"
                 />
                 <button
                   type="button"
@@ -215,7 +215,7 @@ export function SignIn() {
               type="submit"
               disabled={busy || !pin || !username}
               className={cn(
-                "w-full h-14 rounded-2xl text-lg font-semibold transition-all select-none",
+                "w-full h-14 rounded-lg text-lg font-semibold transition-all select-none",
                 "bg-brand-600 text-white active:scale-95 hover:bg-brand-700",
                 "disabled:opacity-40 disabled:active:scale-100 inline-flex items-center justify-center gap-2"
               )}
@@ -234,7 +234,7 @@ export function SignIn() {
       {shop && (
         <div
           className={cn(
-            "mb-5 flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-[13px] font-medium border",
+            "mb-5 flex items-center gap-2 rounded-md px-3.5 py-2.5 text-[13px] font-medium border",
             shop.open
               ? "bg-emerald-50 border-emerald-200 text-emerald-800"
               : "bg-ink-100 border-ink-200 text-ink-600"
@@ -252,7 +252,7 @@ export function SignIn() {
             key={p.username}
             onClick={() => pick(p)}
             className={cn(
-              "w-full flex items-center gap-3 p-3 rounded-2xl border text-left transition-all active:scale-[0.99]",
+              "w-full flex items-center gap-3 p-3 rounded-lg border text-left transition-all active:scale-[0.99]",
               p.canSignIn
                 ? "border-ink-200 bg-white hover:border-brand-400 hover:shadow-card"
                 : "border-ink-200 bg-ink-50"
@@ -272,7 +272,7 @@ export function SignIn() {
         ))}
         {profiles.length === 0 &&
           (loadFailed ? (
-            <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3.5 text-center">
+            <div className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3.5 text-center">
               <p className="text-[13px] font-semibold text-amber-900">Could not reach the station.</p>
               <p className="text-[13px] text-amber-800 mt-0.5">
                 Check the connection, then try again — or sign in with a username below.
@@ -323,7 +323,7 @@ function Avatar({ name, role, muted }: { name: string; role: string; muted?: boo
   return (
     <span
       className={cn(
-        "w-11 h-11 shrink-0 rounded-xl flex items-center justify-center font-bold text-sm relative",
+        "w-11 h-11 shrink-0 rounded-md flex items-center justify-center font-bold text-sm relative",
         muted ? "bg-ink-200 text-ink-500" : role === "admin" ? "bg-ink-900 text-white" : "bg-brand-600 text-white"
       )}
     >

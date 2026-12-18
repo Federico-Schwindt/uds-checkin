@@ -78,7 +78,7 @@ export function LocationPicker({
 function LocationGate({ locations, onPick }: { locations: LocationOption[]; onPick: (id: number) => void }) {
   return (
     <div className="fixed inset-0 z-50 bg-ink-950/80 backdrop-blur-sm flex items-center justify-center px-4">
-      <div className="bg-white rounded-2xl shadow-pop p-8 w-full max-w-md text-center animate-fade-up">
+      <div className="bg-white rounded-lg shadow-pop p-8 w-full max-w-md text-center animate-fade-up">
         <MapPin className="w-10 h-10 text-brand-600 mx-auto mb-3" />
         <h2 className="text-xl font-bold mb-1">Which location is this station at?</h2>
         <p className="text-sm text-ink-500 mb-6">New check-ins from this device will be tagged with it.</p>
@@ -87,7 +87,7 @@ function LocationGate({ locations, onPick }: { locations: LocationOption[]; onPi
             <button
               key={l.id}
               onClick={() => onPick(l.id)}
-              className="h-14 rounded-xl border-2 border-ink-200 font-bold text-ink-800 hover:border-brand-500 hover:bg-brand-50 active:scale-[0.98] transition-all"
+              className="h-14 rounded-md border-2 border-ink-200 font-bold text-ink-800 hover:border-brand-500 hover:bg-brand-50 active:scale-[0.98] transition-all"
             >
               {l.name}
             </button>
@@ -131,14 +131,14 @@ function ColumnsConfig({ cols, onChange }: { cols: ColumnPref[]; onChange: (next
     <div className="relative" ref={ref}>
       <button
         onClick={() => setOpen(!open)}
-        className="h-12 w-12 rounded-xl border border-ink-300 bg-white flex items-center justify-center text-ink-500 hover:border-ink-400 hover:text-ink-700 active:scale-95 transition-all"
+        className="h-12 w-12 rounded-md border border-ink-300 bg-white flex items-center justify-center text-ink-500 hover:border-ink-400 hover:text-ink-700 active:scale-95 transition-all"
         title="Configure columns"
         aria-label="Configure columns"
       >
         <Settings2 className="w-5 h-5" />
       </button>
       {open && (
-        <div className="absolute z-40 right-0 top-full mt-1.5 bg-white rounded-xl border border-ink-200 shadow-pop p-2 w-64 animate-fade-up">
+        <div className="absolute z-40 right-0 top-full mt-1.5 bg-white rounded-md border border-ink-200 shadow-pop p-2 w-64 animate-fade-up">
           <p className="px-2.5 py-1.5 text-xs font-bold uppercase tracking-wide text-ink-500">Table columns</p>
           {cols.map((c, i) => (
             <div key={c.key} className="flex items-center gap-1.5 px-2 py-1 rounded-lg hover:bg-ink-50">
@@ -591,7 +591,7 @@ export function EntriesWorkstation({
                   setPage(1);
                 }}
                 className={cn(
-                  "h-12 px-4 rounded-xl border text-sm font-semibold whitespace-nowrap transition-all active:scale-[0.97] inline-flex items-center gap-2",
+                  "h-12 px-4 rounded-md border text-sm font-semibold whitespace-nowrap transition-all active:scale-[0.97] inline-flex items-center gap-2",
                   active
                     ? "border-brand-600 bg-brand-600 text-white"
                     : "border-ink-300 bg-white text-ink-600 hover:border-ink-400"
@@ -791,7 +791,7 @@ export function EntriesWorkstation({
       {toast && (
         <div
           className={cn(
-            "fixed bottom-5 left-1/2 -translate-x-1/2 z-[80] px-5 py-3 rounded-xl shadow-pop text-sm font-semibold animate-fade-up",
+            "fixed bottom-5 left-1/2 -translate-x-1/2 z-[80] px-5 py-3 rounded-md shadow-pop text-sm font-semibold animate-fade-up",
             toast.tone === "ok" ? "bg-ink-900 text-white" : "bg-brand-600 text-white"
           )}
         >

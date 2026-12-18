@@ -32,7 +32,7 @@ export function Gate() {
 
   return (
     <form onSubmit={submit} className="space-y-4">
-      <div className="mx-auto w-12 h-12 rounded-2xl bg-brand-50 text-brand-700 flex items-center justify-center">
+      <div className="mx-auto w-12 h-12 rounded-lg bg-brand-50 text-brand-700 flex items-center justify-center">
         <KeyRound className="w-6 h-6" />
       </div>
       <div className="relative">
@@ -43,7 +43,7 @@ export function Gate() {
           autoFocus
           autoComplete="off"
           placeholder="Shop password"
-          className="w-full h-13 rounded-xl border border-ink-300 px-4 pr-12 text-base outline-none focus:border-brand-500"
+          className="w-full h-13 rounded-md border border-ink-300 px-4 pr-12 text-base outline-none focus:border-brand-500"
         />
         <button
           type="button"
@@ -58,7 +58,7 @@ export function Gate() {
       <button
         type="submit"
         disabled={busy || !password}
-        className="w-full h-12 rounded-xl bg-brand-600 text-white font-semibold hover:bg-brand-700 disabled:opacity-50"
+        className="w-full h-12 rounded-md bg-brand-600 text-white font-semibold hover:bg-brand-700 disabled:opacity-50"
       >
         {busy ? "Checking…" : "Continue"}
       </button>

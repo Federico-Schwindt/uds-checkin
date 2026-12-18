@@ -129,7 +129,7 @@ export function AssistantChat({ firstName }: { firstName: string }) {
 
   if (state && !state.enabled) {
     return (
-      <div className="rounded-2xl bg-white border border-ink-200 p-8 text-center">
+      <div className="rounded-lg bg-white border border-ink-200 p-8 text-center">
         <Sparkles className="w-8 h-8 mx-auto text-brand-600" />
         <p className="mt-3 text-lg font-bold">The assistant is not switched on yet</p>
         <p className="text-sm text-ink-500 mt-1">The admin turns it on in Settings.</p>
@@ -143,7 +143,7 @@ export function AssistantChat({ firstName }: { firstName: string }) {
         <button
           type="button"
           onClick={newChat}
-          className="w-full flex items-center gap-2 h-11 px-4 rounded-xl bg-ink-950 text-white text-sm font-semibold hover:bg-ink-900"
+          className="w-full flex items-center gap-2 h-11 px-4 rounded-md bg-ink-950 text-white text-sm font-semibold hover:bg-ink-900"
         >
           <MessageSquarePlus className="w-4 h-4" /> New question
         </button>
@@ -162,11 +162,11 @@ export function AssistantChat({ firstName }: { firstName: string }) {
         ))}
       </aside>
 
-      <section className="rounded-2xl bg-white border border-ink-200 flex flex-col min-h-[70dvh]">
+      <section className="rounded-lg bg-white border border-ink-200 flex flex-col min-h-[70dvh]">
         <div className="flex-1 p-4 sm:p-6 space-y-5">
           {turns.length === 0 && (
             <div className="py-6 text-center">
-              <div className="mx-auto w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-600 to-violet-500 flex items-center justify-center">
+              <div className="mx-auto w-12 h-12 rounded-lg bg-gradient-to-br from-brand-600 to-violet-500 flex items-center justify-center">
                 <Sparkles className="w-6 h-6 text-white" />
               </div>
               <h2 className="mt-4 text-xl font-bold tracking-tight">What are you working on, {firstName}?</h2>
@@ -178,7 +178,7 @@ export function AssistantChat({ firstName }: { firstName: string }) {
                     type="button"
                     onClick={() => send(q)}
                     disabled={busy || (state ? !state.ready : false)}
-                    className="rounded-xl border border-ink-200 px-4 py-3 text-sm text-ink-700 hover:border-brand-400 hover:bg-brand-50 disabled:opacity-50"
+                    className="rounded-md border border-ink-200 px-4 py-3 text-sm text-ink-700 hover:border-brand-400 hover:bg-brand-50 disabled:opacity-50"
                   >
                     {q}
                   </button>
@@ -189,11 +189,11 @@ export function AssistantChat({ firstName }: { firstName: string }) {
           {turns.map((t) =>
             t.role === "user" ? (
               <div key={t.id} className="flex justify-end">
-                <p className="max-w-[85%] rounded-2xl rounded-br-md bg-brand-600 text-white px-4 py-2.5 text-[15px] whitespace-pre-wrap">{t.text}</p>
+                <p className="max-w-[85%] rounded-lg rounded-br-md bg-brand-600 text-white px-4 py-2.5 text-[15px] whitespace-pre-wrap">{t.text}</p>
               </div>
             ) : (
               <div key={t.id} className="flex gap-3">
-                <div className="w-8 h-8 shrink-0 rounded-xl bg-gradient-to-br from-brand-600 to-violet-500 flex items-center justify-center">
+                <div className="w-8 h-8 shrink-0 rounded-md bg-gradient-to-br from-brand-600 to-violet-500 flex items-center justify-center">
                   <Sparkles className="w-4 h-4 text-white" />
                 </div>
                 <div className="min-w-0 flex-1 text-[15px] leading-relaxed text-ink-900">
@@ -220,15 +220,15 @@ export function AssistantChat({ firstName }: { firstName: string }) {
           )}
           {busy && (
             <div className="flex gap-3 items-center text-sm text-ink-500">
-              <div className="w-8 h-8 shrink-0 rounded-xl bg-gradient-to-br from-brand-600 to-violet-500 flex items-center justify-center animate-pulse">
+              <div className="w-8 h-8 shrink-0 rounded-md bg-gradient-to-br from-brand-600 to-violet-500 flex items-center justify-center animate-pulse">
                 <Sparkles className="w-4 h-4 text-white" />
               </div>
               Working on it. A lookup can take a minute.
             </div>
           )}
-          {error && <p className="rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-700">{error}</p>}
+          {error && <p className="rounded-md bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-700">{error}</p>}
           {state && state.enabled && !state.ready && (
-            <p className="rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-900">
+            <p className="rounded-md bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-900">
               The assistant has no API key yet. The admin adds it in Settings.
             </p>
           )}
@@ -254,13 +254,13 @@ export function AssistantChat({ firstName }: { firstName: string }) {
             rows={1}
             maxLength={4000}
             placeholder="Ask about a u-joint, a measurement, a vibration…"
-            className="flex-1 resize-none rounded-xl border border-ink-300 px-4 py-3 text-[15px] outline-none focus:border-brand-500 max-h-40"
+            className="flex-1 resize-none rounded-md border border-ink-300 px-4 py-3 text-[15px] outline-none focus:border-brand-500 max-h-40"
           />
           <button
             type="submit"
             disabled={busy || !input.trim()}
             aria-label="Send"
-            className="h-12 w-12 shrink-0 rounded-xl bg-brand-600 text-white flex items-center justify-center hover:bg-brand-700 disabled:opacity-40"
+            className="h-12 w-12 shrink-0 rounded-md bg-brand-600 text-white flex items-center justify-center hover:bg-brand-700 disabled:opacity-40"
           >
             <ArrowUp className="w-5 h-5" />
           </button>

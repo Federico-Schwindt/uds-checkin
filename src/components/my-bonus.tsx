@@ -20,7 +20,7 @@ export function MyBonus() {
   }, []);
   if (!feed?.visible) return null;
   return (
-    <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 flex items-center gap-4">
+    <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-5 py-4 flex items-center gap-4">
       <BadgeDollarSign className="w-7 h-7 text-emerald-600 shrink-0" />
       <div className="min-w-0 flex-1">
         <p className="font-bold text-emerald-900">My build bonus this week</p>

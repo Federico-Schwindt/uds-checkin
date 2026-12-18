@@ -90,7 +90,7 @@ export function StatTile({
   tone?: "good" | "ok" | "warn" | "bad";
 }) {
   return (
-    <div className="rounded-xl border border-ink-200 bg-white px-4 py-3">
+    <div className="rounded-md border border-ink-200 bg-white px-4 py-3">
       <p className={cn("text-2xl font-bold leading-tight", tone ? TONE_TEXT[tone] : "text-ink-900")}>{value}</p>
       <p className="text-[13px] font-medium text-ink-600 mt-0.5">{label}</p>
       {hint && <p className="text-[11px] text-ink-400 mt-0.5">{hint}</p>}

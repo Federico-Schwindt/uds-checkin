@@ -37,20 +37,20 @@ export default async function BonusPage({ searchParams }: { searchParams: Promis
         <div className="flex items-center gap-2">
           <Link
             href={`/admin/bonus?week=${addDays(weekKey, -7)}`}
-            className="inline-flex items-center justify-center h-10 w-10 rounded-xl border border-ink-300 bg-white text-ink-700 hover:bg-ink-50"
+            className="inline-flex items-center justify-center h-10 w-10 rounded-md border border-ink-300 bg-white text-ink-700 hover:bg-ink-50"
             aria-label="Previous week"
           >
             <ChevronLeft className="w-4 h-4" />
           </Link>
           {weekKey !== thisWeek && (
-            <Link href="/admin/bonus" className="inline-flex items-center h-10 px-4 rounded-xl border border-ink-300 bg-white text-sm font-semibold text-ink-700 hover:bg-ink-50">
+            <Link href="/admin/bonus" className="inline-flex items-center h-10 px-4 rounded-md border border-ink-300 bg-white text-sm font-semibold text-ink-700 hover:bg-ink-50">
               This week
             </Link>
           )}
           {weekKey < thisWeek && (
             <Link
               href={`/admin/bonus?week=${addDays(weekKey, 7)}`}
-              className="inline-flex items-center justify-center h-10 w-10 rounded-xl border border-ink-300 bg-white text-ink-700 hover:bg-ink-50"
+              className="inline-flex items-center justify-center h-10 w-10 rounded-md border border-ink-300 bg-white text-ink-700 hover:bg-ink-50"
               aria-label="Next week"
             >
               <ChevronRight className="w-4 h-4" />
@@ -59,7 +59,7 @@ export default async function BonusPage({ searchParams }: { searchParams: Promis
         </div>
       </div>
 
-      <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] text-amber-900">
+      <p className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] text-amber-900">
         {cfg.visibleToTechs
           ? "Technicians can see their own bonus on their panel."
           : "Only admins see this screen. Technicians see nothing about the bonus until you switch it on below."}

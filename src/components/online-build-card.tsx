@@ -31,13 +31,13 @@ export function OnlineBuildCard({ build, image }: { build: OnlineBuild; image: s
 
       {drawing && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={drawing} alt="Drawing of the build with its dimensions" className="mt-4 w-full max-h-80 object-contain rounded-xl border border-ink-200 bg-white" />
+        <img src={drawing} alt="Drawing of the build with its dimensions" className="mt-4 w-full max-h-80 object-contain rounded-md border border-ink-200 bg-white" />
       )}
 
       {build.highlights.length > 0 && (
         <div className="mt-4 flex flex-wrap gap-2">
           {build.highlights.map((h, i) => (
-            <div key={i} className="rounded-xl border border-brand-100 bg-brand-50 px-3 py-2">
+            <div key={i} className="rounded-md border border-brand-100 bg-brand-50 px-3 py-2">
               <p className="text-[10px] font-semibold uppercase tracking-wide text-brand-700">{h.label}</p>
               <p className="text-base font-bold text-ink-900 font-mono">{h.value}</p>
             </div>

@@ -436,7 +436,7 @@ export function EntryDetail({
       {banner && (
         <div
           className={cn(
-            "rounded-xl px-4 py-3 text-sm font-medium no-print",
+            "rounded-md px-4 py-3 text-sm font-medium no-print",
             banner.tone === "ok"
               ? "bg-emerald-50 border border-emerald-200 text-emerald-800"
               : "bg-brand-50 border border-brand-200 text-brand-700"
@@ -458,7 +458,7 @@ export function EntryDetail({
                   key={st}
                   onClick={() => !active && setPendingStatus(st)}
                   className={cn(
-                    "h-11 px-4 rounded-xl border font-semibold text-sm transition-all active:scale-[0.98]",
+                    "h-11 px-4 rounded-md border font-semibold text-sm transition-all active:scale-[0.98]",
                     active
                       ? "border-brand-600 bg-brand-600 text-white cursor-default"
                       : "border-ink-300 bg-white text-ink-700 hover:border-brand-400"
@@ -479,7 +479,7 @@ export function EntryDetail({
           )}
 
           {pendingStatus && (
-            <div className="mt-4 rounded-xl border border-ink-200 bg-ink-50 p-4 animate-fade-up space-y-4">
+            <div className="mt-4 rounded-md border border-ink-200 bg-ink-50 p-4 animate-fade-up space-y-4">
               <p className="text-sm font-semibold text-ink-800">
                 Change status to <StatusBadge status={pendingStatus} /> ?
               </p>
@@ -540,7 +540,7 @@ export function EntryDetail({
           <div className="mt-4">
             <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-400 mb-1.5">VIN Photo</p>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={entry.vinPhoto as string} alt="VIN" className="max-h-48 rounded-xl border border-ink-200" />
+            <img src={entry.vinPhoto as string} alt="VIN" className="max-h-48 rounded-md border border-ink-200" />
           </div>
         )}
       </Card>
@@ -553,7 +553,7 @@ export function EntryDetail({
           <div className="mt-4">
             <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-400 mb-1.5">Product Image</p>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={entry.productImage as string} alt="Product" className="max-h-48 rounded-xl border border-ink-200" />
+            <img src={entry.productImage as string} alt="Product" className="max-h-48 rounded-md border border-ink-200" />
           </div>
         )}
       </Card>
@@ -761,9 +761,9 @@ function SignatureBox({ label, src }: { label: string; src: string }) {
       <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-400 mb-1.5">{label}</p>
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt={label} className="h-28 w-full object-contain rounded-xl border border-ink-200 bg-white" />
+        <img src={src} alt={label} className="h-28 w-full object-contain rounded-md border border-ink-200 bg-white" />
       ) : (
-        <div className="h-28 rounded-xl border border-dashed border-ink-200 flex items-center justify-center text-xs text-ink-400">
+        <div className="h-28 rounded-md border border-dashed border-ink-200 flex items-center justify-center text-xs text-ink-400">
           Not signed
         </div>
       )}
@@ -861,7 +861,7 @@ function JobQualityCard({
       </div>
 
       {open && (
-        <div className="rounded-xl border border-ink-200 bg-ink-50 p-4 mb-4 animate-fade-up space-y-4">
+        <div className="rounded-md border border-ink-200 bg-ink-50 p-4 mb-4 animate-fade-up space-y-4">
           <Field label="Technician" required className="max-w-sm">
             <Select
               value={userId}
@@ -963,7 +963,7 @@ function FinishedCallout({
   const number = companyPhone || cellPhone;
   if (!number) return null;
   return (
-    <div className="mt-4 flex items-center justify-between gap-3 flex-wrap rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3">
+    <div className="mt-4 flex items-center justify-between gap-3 flex-wrap rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3">
       <p className="text-sm text-emerald-900">
         <span className="font-bold">Job finished — call to let them know.</span>{" "}
         {companyPhone
@@ -976,7 +976,7 @@ function FinishedCallout({
       </p>
       <a
         href={telHref(number)}
-        className="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold"
+        className="inline-flex items-center gap-1.5 h-10 px-4 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold"
       >
         <Phone className="w-4 h-4" /> Call
       </a>

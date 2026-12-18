@@ -238,7 +238,7 @@ function FieldRenderer({ field, ...ctx }: RendererProps & { field: FormField }) 
           columns={choices.length > 4 ? 3 : Math.max(1, Math.min(choices.length, 4))}
         />
         {diagram && (
-          <div className="mt-3 flex justify-center rounded-xl border border-ink-200 bg-ink-50 p-4">
+          <div className="mt-3 flex justify-center rounded-md border border-ink-200 bg-ink-50 p-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={diagram} alt={`${str} diagram`} className="max-h-72 w-auto max-w-full object-contain" />
           </div>
@@ -254,7 +254,7 @@ function FieldRenderer({ field, ...ctx }: RendererProps & { field: FormField }) 
 
     case "html":
       return (
-        <div className="text-[13px] leading-relaxed text-ink-600 whitespace-pre-line rounded-xl bg-ink-50 border border-ink-200 p-4 max-h-72 overflow-y-auto">
+        <div className="text-[13px] leading-relaxed text-ink-600 whitespace-pre-line rounded-md bg-ink-50 border border-ink-200 p-4 max-h-72 overflow-y-auto">
           {field.content}
         </div>
       );

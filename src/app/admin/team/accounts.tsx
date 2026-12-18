@@ -117,7 +117,7 @@ export function TeamAccounts() {
     <Card className="p-5">
       <div className="flex items-start justify-between gap-3 mb-5">
         <div className="flex items-center gap-3">
-          <span className="w-9 h-9 rounded-xl bg-ink-100 text-ink-700 flex items-center justify-center">
+          <span className="w-9 h-9 rounded-md bg-ink-100 text-ink-700 flex items-center justify-center">
             <KeyRound className="w-4.5 h-4.5" />
           </span>
           <div>
@@ -132,7 +132,7 @@ export function TeamAccounts() {
       </div>
 
       {credential && (
-        <div className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 animate-fade-up">
+        <div className="mb-5 rounded-md border border-emerald-200 bg-emerald-50 p-4 animate-fade-up">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="font-bold text-emerald-900">PIN for {credential.name}</p>
@@ -169,13 +169,13 @@ export function TeamAccounts() {
       )}
 
       {error && (
-        <div className="mb-4 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm font-medium text-brand-700">
+        <div className="mb-4 rounded-md border border-brand-200 bg-brand-50 px-4 py-3 text-sm font-medium text-brand-700">
           {error}
         </div>
       )}
 
       {adding && (
-        <div className="mb-5 rounded-xl border border-ink-200 bg-ink-50 p-4 animate-fade-up">
+        <div className="mb-5 rounded-md border border-ink-200 bg-ink-50 p-4 animate-fade-up">
           <div className="grid sm:grid-cols-3 gap-4">
             <Field label="Full name" required>
               <Input
@@ -378,7 +378,7 @@ function PinForm({
   const invalid = pin.length > 0 && !isValidPin(pin);
 
   return (
-    <div className="mb-4 rounded-xl border border-brand-300 bg-brand-50/40 p-4 animate-fade-up">
+    <div className="mb-4 rounded-md border border-brand-300 bg-brand-50/40 p-4 animate-fade-up">
       <div className="flex items-end gap-3 flex-wrap">
         <Field
           label={`New password for ${user.name}`}

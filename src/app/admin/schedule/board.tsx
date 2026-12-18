@@ -437,7 +437,7 @@ function AssignmentForm({
               />
             </div>
           </Field>
-          <div className="mt-2 max-h-64 overflow-y-auto rounded-xl border border-ink-200 divide-y divide-ink-100">
+          <div className="mt-2 max-h-64 overflow-y-auto rounded-md border border-ink-200 divide-y divide-ink-100">
             {workOrders.map((w) => (
               <button
                 key={w.id}

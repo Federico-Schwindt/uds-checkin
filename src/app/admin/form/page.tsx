@@ -235,7 +235,7 @@ export default function FormBuilderPage() {
                 setSelectedId(null);
               }}
               className={cn(
-                "h-10 px-4 rounded-xl text-sm font-semibold whitespace-nowrap transition-colors shrink-0",
+                "h-10 px-4 rounded-md text-sm font-semibold whitespace-nowrap transition-colors shrink-0",
                 i === stepIdx ? "bg-brand-600 text-white" : "bg-ink-100 text-ink-600 hover:bg-ink-200",
                 s.enabled === false && "opacity-50 line-through"
               )}
@@ -245,7 +245,7 @@ export default function FormBuilderPage() {
           ))}
           <button
             onClick={addStep}
-            className="h-10 w-10 rounded-xl bg-ink-100 text-ink-500 hover:bg-ink-200 flex items-center justify-center shrink-0"
+            className="h-10 w-10 rounded-md bg-ink-100 text-ink-500 hover:bg-ink-200 flex items-center justify-center shrink-0"
             aria-label="Add step"
             title="Add step"
           >
@@ -381,7 +381,7 @@ function FieldList({
       {fields.map((f, i) => {
         const selected = selectedId === f.id;
         return (
-          <div key={f.id} className={cn("rounded-xl border overflow-hidden", selected ? "border-brand-400" : "border-ink-200")}>
+          <div key={f.id} className={cn("rounded-md border overflow-hidden", selected ? "border-brand-400" : "border-ink-200")}>
             <div className={cn("flex items-center gap-2 px-3 py-2.5", selected ? "bg-brand-50" : "bg-white hover:bg-ink-50")}>
               <GripVertical className="w-4 h-4 text-ink-300 shrink-0" />
               <button onClick={() => onSelect(f.id)} className="flex-1 min-w-0 text-left">
@@ -498,7 +498,7 @@ function AddFieldButton({
         {icon || <Plus className="w-4 h-4" />} {label}
       </Button>
       {open && (
-        <div className="absolute right-0 top-full mt-1.5 z-40 bg-white rounded-xl border border-ink-200 shadow-pop">
+        <div className="absolute right-0 top-full mt-1.5 z-40 bg-white rounded-md border border-ink-200 shadow-pop">
           <div className="flex items-center justify-between px-3 pt-2.5">
             <span className="text-xs font-bold uppercase tracking-wide text-ink-500">Add a field</span>
             <button onClick={() => onToggle(false)} className="text-ink-400 hover:text-ink-600" aria-label="Close">
@@ -542,7 +542,7 @@ function OptionGroupEditor({
   };
 
   return (
-    <div className="rounded-xl border border-ink-200 overflow-hidden">
+    <div className="rounded-md border border-ink-200 overflow-hidden">
       <button
         onClick={() => setOpen(!open)}
         className="w-full flex items-center justify-between gap-3 px-4 py-3 hover:bg-ink-50 transition-colors"

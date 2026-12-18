@@ -42,15 +42,13 @@ export function AppShell({
   const container = wide ? "max-w-7xl" : "max-w-5xl";
 
   return (
-    <div className="min-h-dvh flex flex-col bg-ink-100">
-      <header className="bg-ink-950 text-white sticky top-0 z-20 no-print">
+    <div className="ws min-h-dvh flex flex-col bg-ink-100">
+      <header className="bg-brand-600 text-white sticky top-0 z-20 no-print border-b-[3px] border-signal-500">
         <div className={cn("mx-auto w-full px-3 sm:px-6 h-14 flex items-center gap-2 sm:gap-4", container)}>
           {/* The wordmark is 6:1 — on a phone it would crowd out the tabs. */}
           <Link href="/" className="hidden sm:flex items-center gap-2.5 shrink-0" title="UDS Check-In">
             <Logo variant="white" className="h-6" />
-            <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-400 border-l border-white/15 pl-2.5">
-              Check-In
-            </span>
+            <span className="text-[14px] font-medium text-brand-100 border-l border-white/30 pl-2.5">Workstation</span>
           </Link>
 
           <nav className="flex items-center gap-0.5 sm:gap-1 min-w-0 overflow-x-auto no-scrollbar">
@@ -60,7 +58,7 @@ export function AppShell({
             {isAdmin && (
               <Link
                 href="/admin"
-                className="flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-lg text-[13px] font-semibold whitespace-nowrap text-ink-300 hover:bg-white/10 hover:text-white transition-colors"
+                className="flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-lg text-[13px] font-semibold whitespace-nowrap text-white/85 hover:bg-white/15 hover:text-white transition-colors"
               >
                 <Settings className="w-4 h-4 shrink-0" />
                 Admin
@@ -70,13 +68,13 @@ export function AppShell({
 
           <div className="flex items-center gap-2 shrink-0 ml-auto">
             <span className="hidden md:flex flex-col items-end leading-tight">
-              <span className="text-[12px] font-bold text-white">{session.name}</span>
-              <span className="text-[10px] uppercase tracking-wide text-ink-500">
+              <span className="text-[13px] font-semibold text-white">{session.name}</span>
+              <span className="text-[12px] text-brand-100">
                 {isAdmin ? "Administrator" : "Technician"}
               </span>
             </span>
             <SignOutButton
-              className="inline-flex items-center justify-center h-9 w-9 rounded-lg text-ink-300 hover:bg-white/10 hover:text-white transition-colors"
+              className="inline-flex items-center justify-center h-9 w-9 rounded-lg text-white/85 hover:bg-white/15 hover:text-white transition-colors"
               title="Sign out"
             >
               <LogOut className="w-4 h-4" />
@@ -89,7 +87,7 @@ export function AppShell({
         <div className="bg-white border-b border-ink-200 no-print">
           <div className={cn("mx-auto w-full px-3 sm:px-6 py-2.5 sm:py-3.5", container)}>
             <div className="flex items-center justify-between gap-3">
-              <h1 className="text-base sm:text-lg font-bold tracking-tight text-ink-900 leading-tight truncate">
+              <h1 className="text-ink-900 truncate">
                 {current.label}
               </h1>
               {actions && <div className="flex items-center gap-2 shrink-0">{actions}</div>}
@@ -113,8 +111,8 @@ function NavTab({ screen, active }: { screen: Screen; active: boolean }) {
       href={screen.href}
       title={screen.purpose}
       className={cn(
-        "flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-lg text-[13px] font-semibold whitespace-nowrap transition-colors",
-        active ? "bg-white/12 text-white" : "text-ink-300 hover:bg-white/10 hover:text-white"
+        "flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-md text-[14px] font-semibold whitespace-nowrap",
+        active ? "bg-white text-brand-700" : "text-white/85 hover:bg-white/15 hover:text-white"
       )}
     >
       <Icon className="w-4 h-4 shrink-0" />

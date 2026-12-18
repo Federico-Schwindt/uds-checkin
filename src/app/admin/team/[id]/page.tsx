@@ -90,7 +90,7 @@ export default async function TechnicianDetail({
           <div className="flex items-start gap-3">
             <span
               className={
-                "w-11 h-11 rounded-xl flex items-center justify-center shrink-0 " +
+                "w-11 h-11 rounded-md flex items-center justify-center shrink-0 " +
                 (stats.bonus.eligible ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700")
               }
             >

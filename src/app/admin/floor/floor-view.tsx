@@ -82,7 +82,7 @@ export function FloorView() {
           href={`/tv?key=${encodeURIComponent(feed.tvKey)}`}
           target="_blank"
           rel="noreferrer"
-          className="flex items-center gap-3 rounded-2xl bg-ink-950 text-white px-5 py-4 hover:bg-ink-900 transition-colors"
+          className="flex items-center gap-3 rounded-lg bg-ink-950 text-white px-5 py-4 hover:bg-ink-900 transition-colors"
         >
           <MonitorPlay className="w-6 h-6 text-brand-300 shrink-0" />
           <span className="min-w-0 flex-1">
@@ -107,7 +107,7 @@ export function FloorView() {
       </div>
 
       {feed.clocks.length === 0 ? (
-        <div className="rounded-2xl bg-ink-950 text-white px-5 py-6 flex items-center gap-3">
+        <div className="rounded-lg bg-ink-950 text-white px-5 py-6 flex items-center gap-3">
           <CircleCheck className="w-5 h-5 text-emerald-400 shrink-0" />
           <p className="font-semibold">No job is on the clock right now.</p>
         </div>

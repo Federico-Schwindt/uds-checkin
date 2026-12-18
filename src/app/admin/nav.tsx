@@ -57,11 +57,11 @@ export function AdminNav({ userName }: { userName?: string }) {
   };
 
   return (
-    <nav className="px-3 py-3 lg:py-4 lg:flex-1 flex lg:flex-col gap-1 lg:gap-0 overflow-x-auto lg:overflow-visible">
+    <nav className="py-2 lg:py-3 lg:flex-1 flex lg:flex-col overflow-x-auto lg:overflow-visible">
       {groups.map(({ group, screens }) => (
-        <div key={group} className="contents lg:block lg:mb-3">
+        <div key={group} className="contents lg:block lg:mb-2">
           {/* The labels only earn their space in the vertical sidebar. */}
-          <p className="max-lg:hidden px-3.5 pb-1.5 pt-1 text-[10px] font-bold uppercase tracking-[0.14em] text-ink-500">
+          <p className="max-lg:hidden px-5 pb-1 pt-3 text-[12.5px] font-medium text-[#8597ba]">
             {GROUP_LABEL[group]}
           </p>
           {screens.map((s) => {
@@ -73,8 +73,8 @@ export function AdminNav({ userName }: { userName?: string }) {
                 href={s.href}
                 title={s.purpose}
                 className={cn(
-                  "flex items-center gap-3 px-3.5 py-2 rounded-lg text-[13px] font-semibold whitespace-nowrap transition-colors",
-                  active ? "bg-brand-600 text-white" : "text-ink-300 hover:bg-white/10 hover:text-white"
+                  "flex items-center gap-3 px-4 py-2 text-[14.5px] font-medium whitespace-nowrap border-b-[3px] lg:border-b-0 lg:border-l-4",
+                  active ? "bg-[#16264a] text-white border-signal-500" : "border-transparent text-[#d6e2fb] hover:bg-white/5 hover:text-white"
                 )}
               >
                 <Icon className="w-4 h-4 shrink-0" />
@@ -89,7 +89,7 @@ export function AdminNav({ userName }: { userName?: string }) {
         <Link
           href="/"
           title="The jobs list every technician works from"
-          className="flex items-center gap-3 px-3.5 py-2 rounded-lg text-[13px] font-semibold whitespace-nowrap text-ink-300 hover:bg-white/10 hover:text-white transition-colors"
+          className="flex items-center gap-3 px-4 py-2 text-[14.5px] font-medium whitespace-nowrap border-transparent lg:border-l-4 text-[#d6e2fb] hover:bg-white/5 hover:text-white"
         >
           <Briefcase className="w-4 h-4 shrink-0" />
           Jobs
@@ -97,18 +97,18 @@ export function AdminNav({ userName }: { userName?: string }) {
         <Link
           href="/help"
           title="How every part of this app works, with pictures"
-          className="flex items-center gap-3 px-3.5 py-2 rounded-lg text-[13px] font-semibold whitespace-nowrap text-ink-300 hover:bg-white/10 hover:text-white transition-colors"
+          className="flex items-center gap-3 px-4 py-2 text-[14.5px] font-medium whitespace-nowrap border-transparent lg:border-l-4 text-[#d6e2fb] hover:bg-white/5 hover:text-white"
         >
           <BookOpen className="w-4 h-4 shrink-0" />
           Guide
         </Link>
         <button
           onClick={signOut}
-          className="w-full flex items-center gap-3 px-3.5 py-2 rounded-lg text-[13px] font-semibold whitespace-nowrap text-ink-300 hover:bg-white/10 hover:text-white transition-colors"
+          className="w-full flex items-center gap-3 px-4 py-2 text-[14.5px] font-medium whitespace-nowrap border-transparent lg:border-l-4 text-[#d6e2fb] hover:bg-white/5 hover:text-white"
           title={userName ? `Signed in as ${userName}` : undefined}
         >
           <LogOut className="w-4 h-4 shrink-0" />
-          Sign out{userName ? <span className="text-ink-500 font-normal max-lg:hidden">· {userName}</span> : null}
+          Sign out{userName ? <span className="text-[#8597ba] font-normal max-lg:hidden">({userName})</span> : null}
         </button>
       </div>
     </nav>

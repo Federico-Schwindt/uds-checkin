@@ -194,7 +194,7 @@ export function FieldEditor({
       )}
 
       {/* Conditional logic */}
-      <div className="rounded-xl border border-ink-200 bg-white p-3.5">
+      <div className="rounded-md border border-ink-200 bg-white p-3.5">
         <div className="flex items-center justify-between gap-2 mb-2">
           <span className="text-xs font-bold uppercase tracking-wide text-ink-500">Conditional logic</span>
           <Button size="sm" variant="outline" onClick={addCondition} disabled={conditionTargets.length === 0}>

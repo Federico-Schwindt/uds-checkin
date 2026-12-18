@@ -30,6 +30,8 @@ import {
   weekdayOf,
 } from "@/lib/work-hours";
 
+import { BenchPanel } from "./bench-panel";
+
 export const dynamic = "force-dynamic";
 
 type Warning = {
@@ -208,8 +210,8 @@ export default async function AdminDashboard() {
         <NewCheckinButton className="h-10 px-4 text-sm" />
       </div>
 
-      {/* KPI cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+      {/* one strip of figures, divided by rules */}
+      <div className="grid grid-cols-2 lg:grid-cols-5 bg-white border border-ink-200 rounded-md divide-x divide-ink-200 max-lg:[&>*:nth-child(n+3)]:border-t max-lg:[&>*:nth-child(n+3)]:border-ink-200">
         <Kpi label="Check-ins today" value={today.n} />
         <Kpi label="Last 7 days" value={week.n} />
         <Kpi label="Last 30 days" value={month.n} />
@@ -221,6 +223,8 @@ export default async function AdminDashboard() {
         <Kpi label="Late arrivals today" value={lateToday} tone={lateToday > 0 ? "bad" : "good"} />
       </div>
 
+      <BenchPanel />
+
       {/* Warnings */}
       <Card className="p-5">
         <div className="flex items-center justify-between mb-4">
@@ -230,7 +234,7 @@ export default async function AdminDashboard() {
           <span className="text-[13px] text-ink-500">{period.label}</span>
         </div>
         {warnings.length === 0 ? (
-          <div className="flex items-center gap-3 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3.5">
+          <div className="flex items-center gap-3 rounded-md bg-emerald-50 border border-emerald-200 px-4 py-3.5">
             <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
             <p className="text-sm font-medium text-emerald-800">
               Everything looks good — everyone signed in on time and no mistakes are open.
@@ -243,7 +247,7 @@ export default async function AdminDashboard() {
                 key={`${w.title}-${i}`}
                 href={w.href}
                 className={
-                  "flex items-start gap-3 rounded-xl border px-4 py-3 transition-colors " +
+                  "flex items-start gap-3 rounded-md border px-4 py-3 transition-colors " +
                   (w.tone === "bad"
                     ? "border-rose-200 bg-rose-50 hover:bg-rose-100/70"
                     : w.tone === "warn"
@@ -292,7 +296,7 @@ export default async function AdminDashboard() {
                 key={`${c.kind}-${c.userId}-${c.date}`}
                 href={`/admin/team/${c.userId}`}
                 className={
-                  "inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-[13px] font-semibold transition-colors " +
+                  "inline-flex items-center gap-2 rounded-md border px-3.5 py-2 text-[13px] font-semibold transition-colors " +
                   (c.kind === "birthday"
                     ? "border-brand-200 bg-brand-50 text-brand-800 hover:bg-brand-100"
                     : "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100")
@@ -481,7 +485,7 @@ export default async function AdminDashboard() {
             <Link
               key={st}
               href={`/admin/entries?status=${encodeURIComponent(st)}`}
-              className="rounded-xl border border-ink-200 px-4 py-3 hover:border-brand-400 hover:shadow-card transition-all"
+              className="rounded-md border border-ink-200 px-4 py-3 hover:border-brand-400 hover:shadow-card transition-all"
             >
               <p className="text-2xl font-bold">{statusMap[st] || 0}</p>
               <StatusBadge status={st} className="mt-1.5" />
@@ -555,16 +559,16 @@ export default async function AdminDashboard() {
 
 function Kpi({ label, value, tone }: { label: string; value: number; tone?: "good" | "bad" }) {
   return (
-    <Card className="p-5">
+    <div className="px-5 py-4">
       <p
         className={
-          "text-3xl font-bold " +
-          (tone === "bad" && value > 0 ? "text-brand-600" : tone === "good" ? "text-emerald-600" : "text-ink-900")
+          "font-[family-name:var(--font-display)] text-[40px] leading-none font-semibold tabular-nums " +
+          (tone === "bad" && value > 0 ? "text-signal-500" : "text-ink-900")
         }
       >
         {value}
       </p>
-      <p className="text-[13px] font-medium text-ink-500 mt-1">{label}</p>
-    </Card>
+      <p className="text-[14px] text-ink-500 mt-1.5">{label}</p>
+    </div>
   );
 }

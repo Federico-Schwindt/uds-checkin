@@ -49,7 +49,7 @@ export function PhotoInput({
       {value ? (
         <div className="relative inline-block">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={value} alt="Uploaded" className="h-36 rounded-xl border border-ink-300 object-cover" />
+          <img src={value} alt="Uploaded" className="h-36 rounded-md border border-ink-300 object-cover" />
           <button
             type="button"
             onClick={() => onChange("")}
@@ -64,7 +64,7 @@ export function PhotoInput({
           type="button"
           disabled={busy}
           onClick={() => inputRef.current?.click()}
-          className="w-full h-28 rounded-xl border-2 border-dashed border-ink-300 bg-ink-50 flex flex-col items-center justify-center gap-1.5 text-ink-500 hover:border-brand-400 hover:text-brand-600 transition-colors active:scale-[0.99]"
+          className="w-full h-28 rounded-md border-2 border-dashed border-ink-300 bg-ink-50 flex flex-col items-center justify-center gap-1.5 text-ink-500 hover:border-brand-400 hover:text-brand-600 transition-colors active:scale-[0.99]"
         >
           <Camera className="w-7 h-7" />
           <span className="text-sm font-medium">{busy ? "Processing…" : label}</span>

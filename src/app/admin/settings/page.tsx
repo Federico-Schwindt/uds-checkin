@@ -172,7 +172,7 @@ export default function SettingsPage() {
                 type="color"
                 value={str("brandColor") || "#dc2626"}
                 onChange={(e) => set("brandColor", e.target.value)}
-                className="w-12 h-12 rounded-xl border border-ink-300 bg-white p-1 cursor-pointer"
+                className="w-12 h-12 rounded-md border border-ink-300 bg-white p-1 cursor-pointer"
               />
               <Input value={str("brandColor")} onChange={(e) => set("brandColor", e.target.value)} placeholder="#dc2626" className="font-mono w-32" />
             </div>
@@ -534,7 +534,7 @@ function SectionHeader({
   return (
     <div className="flex items-start justify-between gap-3 mb-5">
       <div className="flex items-center gap-3">
-        <span className="w-9 h-9 rounded-xl bg-ink-100 text-ink-700 flex items-center justify-center">{icon}</span>
+        <span className="w-9 h-9 rounded-md bg-ink-100 text-ink-700 flex items-center justify-center">{icon}</span>
         <div>
           <h2 className="font-bold leading-tight">{title}</h2>
           <p className="text-[13px] text-ink-500">{subtitle}</p>

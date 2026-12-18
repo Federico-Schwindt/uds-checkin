@@ -85,7 +85,7 @@ export function BonusBuilds({ builds, causes }: { builds: BonusBuild[]; causes: 
             </p>
           )}
           {open === b.entryId && (
-            <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_1fr_auto] items-end rounded-xl bg-ink-50 p-3">
+            <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_1fr_auto] items-end rounded-md bg-ink-50 p-3">
               <Field label="Why did it come back?">
                 <Select value={cause} onChange={(e) => setCause(e.target.value)}>
                   {causes.map((c) => (

@@ -232,7 +232,7 @@ export function AddressAutocomplete({
         createPortal(
           <div
             id="uds-addr-list"
-            className="fixed z-[60] bg-white rounded-xl border border-ink-200 shadow-pop overflow-hidden max-h-72 overflow-y-auto"
+            className="fixed z-[60] bg-white rounded-md border border-ink-200 shadow-pop overflow-hidden max-h-72 overflow-y-auto"
             style={{ top: rect.top, left: rect.left, width: rect.width }}
           >
             {loading && preds.length === 0 && (

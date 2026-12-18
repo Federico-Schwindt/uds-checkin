@@ -184,7 +184,7 @@ export function RequestsInbox({
               <div
                 key={m.id}
                 className={cn(
-                  "rounded-xl border px-4 py-3",
+                  "rounded-md border px-4 py-3",
                   m.authorRole === "admin" ? "border-brand-200 bg-brand-50/60 ml-auto max-w-[85%]" : "border-ink-200 bg-white max-w-[85%]"
                 )}
               >
@@ -245,7 +245,7 @@ export function RequestsInbox({
       </div>
 
       {notice && (
-        <div className="rounded-xl border border-ink-200 bg-white px-4 py-3 text-sm font-medium text-ink-700">
+        <div className="rounded-md border border-ink-200 bg-white px-4 py-3 text-sm font-medium text-ink-700">
           {notice}
         </div>
       )}
@@ -256,7 +256,7 @@ export function RequestsInbox({
             key={st || "all"}
             onClick={() => setFilter(st)}
             className={cn(
-              "h-9 px-3.5 rounded-xl border text-sm font-semibold transition-colors",
+              "h-9 px-3.5 rounded-md border text-sm font-semibold transition-colors",
               filter === st ? "border-brand-600 bg-brand-600 text-white" : "border-ink-300 bg-white text-ink-700 hover:border-brand-400"
             )}
           >

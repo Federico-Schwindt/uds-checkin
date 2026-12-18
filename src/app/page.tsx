@@ -26,7 +26,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <IdleLock minutes={Number(s.idleLockMinutes) || 0} />
 
       {denied === "admin" && (
-        <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800">
+        <div className="mb-4 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800">
           The admin panel is restricted to administrators. Ask your manager if you need access.
         </div>
       )}

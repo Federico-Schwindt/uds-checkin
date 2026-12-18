@@ -16,7 +16,7 @@ export function AssistantCard({ str, num, bool, set }: Props) {
   return (
     <Card className="p-5">
       <div className="flex items-start gap-3 mb-4">
-        <span className="w-10 h-10 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center shrink-0">
+        <span className="w-10 h-10 rounded-md bg-brand-50 text-brand-700 flex items-center justify-center shrink-0">
           <Sparkles className="w-5 h-5" />
         </span>
         <div className="min-w-0">
@@ -86,7 +86,7 @@ export function ShopPasswordCard({ isSet }: { isSet: boolean }) {
   return (
     <Card className="p-5">
       <div className="flex items-start gap-3 mb-4">
-        <span className="w-10 h-10 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center shrink-0">
+        <span className="w-10 h-10 rounded-md bg-brand-50 text-brand-700 flex items-center justify-center shrink-0">
           <KeyRound className="w-5 h-5" />
         </span>
         <div className="min-w-0">

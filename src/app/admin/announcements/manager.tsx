@@ -153,7 +153,7 @@ export function AnnouncementsManager() {
           const expired = a.expiresAt ? new Date(a.expiresAt) < new Date() : false;
           return (
             <Card key={a.id} className={cn("p-4 flex items-start gap-3", expired && "opacity-60")}>
-              <span className={cn("w-9 h-9 rounded-xl border flex items-center justify-center shrink-0", meta.style)}>
+              <span className={cn("w-9 h-9 rounded-md border flex items-center justify-center shrink-0", meta.style)}>
                 <Icon className="w-4 h-4" />
               </span>
               <div className="min-w-0 flex-1">

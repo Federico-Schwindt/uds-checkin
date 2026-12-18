@@ -331,14 +331,14 @@ export function CheckinWizard({
         <div className="mx-auto max-w-[1440px] px-3 sm:px-4 h-16 flex items-center justify-between gap-3">
           <button
             onClick={exit}
-            className="inline-flex items-center gap-2 h-11 px-3.5 rounded-xl bg-ink-100 hover:bg-ink-200 text-ink-700 active:scale-95 font-semibold text-sm transition-all"
+            className="inline-flex items-center gap-2 h-11 px-3.5 rounded-md bg-ink-100 hover:bg-ink-200 text-ink-700 active:scale-95 font-semibold text-sm transition-all"
           >
             <ArrowLeft className="w-4.5 h-4.5" /> Exit
           </button>
           <Logo className="h-6 sm:h-7" />
           <button
             onClick={exit}
-            className="w-11 h-11 rounded-xl bg-ink-100 hover:bg-ink-200 text-ink-600 active:scale-95 flex items-center justify-center transition-all"
+            className="w-11 h-11 rounded-md bg-ink-100 hover:bg-ink-200 text-ink-600 active:scale-95 flex items-center justify-center transition-all"
             aria-label="Exit check-in"
             title="Exit"
           >
@@ -349,13 +349,13 @@ export function CheckinWizard({
 
       <div ref={topRef} className="mx-auto w-full max-w-[1440px] px-4 pb-32 pt-4 scroll-mt-20">
         {turnaroundBanner && (
-          <div className="mb-4 rounded-xl bg-brand-600 text-white text-center font-bold py-2.5 px-4 text-sm shadow-sm">
+          <div className="mb-4 rounded-md bg-brand-600 text-white text-center font-bold py-2.5 px-4 text-sm shadow-sm">
             {turnaroundBanner}
           </div>
         )}
 
         {restored && (
-          <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm text-amber-800">
+          <div className="mb-4 flex items-center justify-between gap-3 rounded-md border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm text-amber-800">
             <span>Restored an unfinished check-in draft.</span>
             <button onClick={discardDraft} className="inline-flex items-center gap-1.5 font-semibold hover:underline shrink-0">
               <RotateCcw className="w-3.5 h-3.5" /> Start fresh
@@ -433,7 +433,7 @@ export function CheckinWizard({
         </div>
 
         {submitError && (
-          <div className="mt-4 rounded-xl border border-brand-300 bg-brand-50 px-4 py-3 text-sm font-medium text-brand-700">
+          <div className="mt-4 rounded-md border border-brand-300 bg-brand-50 px-4 py-3 text-sm font-medium text-brand-700">
             {submitError}
           </div>
         )}

@@ -57,7 +57,7 @@ export function PerformancePanel({
   return (
     <Card className="p-5">
       <div className="flex items-center gap-3 mb-5">
-        <span className="w-9 h-9 rounded-xl bg-ink-100 text-ink-700 flex items-center justify-center">
+        <span className="w-9 h-9 rounded-md bg-ink-100 text-ink-700 flex items-center justify-center">
           <SlidersHorizontal className="w-4.5 h-4.5" />
         </span>
         <div>

@@ -28,7 +28,7 @@ export function ScoringCard({
   return (
     <Card className="p-5">
       <div className="flex items-center gap-3 mb-5">
-        <span className="w-9 h-9 rounded-xl bg-ink-100 text-ink-700 flex items-center justify-center">
+        <span className="w-9 h-9 rounded-md bg-ink-100 text-ink-700 flex items-center justify-center">
           <Gauge className="w-4.5 h-4.5" />
         </span>
         <div>
@@ -39,7 +39,7 @@ export function ScoringCard({
         </div>
       </div>
 
-      <div className="rounded-xl border border-ink-200 bg-ink-50 px-4 py-3 mb-4">
+      <div className="rounded-md border border-ink-200 bg-ink-50 px-4 py-3 mb-4">
         <p className="text-[13px] text-ink-600">
           Scores never move on their own. These amounts only pre-fill the form in{" "}
           <strong className="text-ink-800">Team → Adjust the score</strong>, where you set the final number.

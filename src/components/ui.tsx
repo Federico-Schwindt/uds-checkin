@@ -16,7 +16,7 @@ export const Button = forwardRef<
     <button
       ref={ref}
       className={cn(
-        "inline-flex items-center justify-center gap-2 font-semibold rounded-xl transition-all select-none",
+        "inline-flex items-center justify-center gap-2 font-semibold rounded-md transition-all select-none",
         "active:scale-[0.98] disabled:opacity-45 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600",
         size === "sm" && "h-9 px-3 text-sm",
         size === "md" && "h-11 px-5 text-[15px]",
@@ -36,14 +36,14 @@ export const Button = forwardRef<
 /* ---------- Card ---------- */
 
 export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("bg-white rounded-xl shadow-card border border-ink-200", className)} {...props} />;
+  return <div className={cn("bg-white rounded-md border border-ink-200", className)} {...props} />;
 }
 
 export function SectionTitle({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
     <div className={cn("flex items-center gap-3 mb-4", className)}>
-      <div className="h-6 w-1.5 rounded-full bg-brand-600" />
-      <h2 className="text-lg font-bold tracking-tight text-ink-900 uppercase">{children}</h2>
+      <div className="h-6 w-1 bg-brand-600" />
+      <h2 className="text-lg font-bold tracking-tight text-ink-900">{children}</h2>
     </div>
   );
 }
@@ -83,7 +83,7 @@ export function Field({
 /* ---------- Inputs ---------- */
 
 const inputBase =
-  "w-full h-12 px-3.5 rounded-xl border border-ink-300 bg-white text-[15px] text-ink-900 placeholder:text-ink-400 transition-colors focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/25 disabled:bg-ink-100";
+  "w-full h-12 px-3.5 rounded-md border border-ink-300 bg-white text-[15px] text-ink-900 placeholder:text-ink-400 transition-colors focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/25 disabled:bg-ink-100";
 
 export const Input = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(function Input(
   { className, ...props },
@@ -234,7 +234,7 @@ export function ChoiceChips({
             type="button"
             onClick={() => onChange(active && allowClear ? "" : o)}
             className={cn(
-              "min-h-12 px-3 py-2 rounded-xl border text-[14px] font-medium transition-all select-none text-left",
+              "min-h-12 px-3 py-2 rounded-md border text-[14px] font-medium transition-all select-none text-left",
               "active:scale-[0.98]",
               active
                 ? "border-brand-600 bg-brand-50 text-brand-800 ring-2 ring-brand-500/30"
@@ -277,7 +277,7 @@ export function CheckboxRow({
       type="button"
       onClick={() => onChange(!checked)}
       className={cn(
-        "w-full flex items-start gap-3 p-4 rounded-xl border text-left transition-all",
+        "w-full flex items-start gap-3 p-4 rounded-md border text-left transition-all",
         checked ? "border-brand-600 bg-brand-50 ring-2 ring-brand-500/25" : "border-ink-300 bg-white hover:border-ink-400",
         className
       )}
@@ -297,23 +297,19 @@ export function CheckboxRow({
 
 /* ---------- Badge ---------- */
 
+/** One square of color and the word: a status reads as text, not as a button. */
 const STATUS_STYLES: Record<string, string> = {
-  New: "bg-ink-100 text-ink-700 border-ink-300",
-  Confirmed: "bg-blue-50 text-blue-700 border-blue-200",
-  Ongoing: "bg-amber-50 text-amber-700 border-amber-200",
-  "On hold": "bg-orange-50 text-orange-700 border-orange-200",
-  Completed: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  New: "bg-brand-600",
+  Confirmed: "bg-sky-500",
+  Ongoing: "bg-amber-500",
+  "On hold": "bg-signal-500",
+  Completed: "bg-emerald-600",
 };
 
 export function StatusBadge({ status, className }: { status: string; className?: string }) {
   return (
-    <span
-      className={cn(
-        "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border whitespace-nowrap",
-        STATUS_STYLES[status] || STATUS_STYLES.New,
-        className
-      )}
-    >
+    <span className={cn("inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-800 whitespace-nowrap", className)}>
+      <i className={cn("w-2.5 h-2.5 rounded-[2px] shrink-0", STATUS_STYLES[status] || STATUS_STYLES.New)} />
       {status || "New"}
     </span>
   );
@@ -331,7 +327,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border whitespace-nowrap",
+        "inline-flex items-center px-1.5 py-0.5 rounded-[3px] text-xs font-semibold border whitespace-nowrap",
         tone === "neutral" && "bg-ink-100 text-ink-700 border-ink-300",
         tone === "success" && "bg-emerald-50 text-emerald-700 border-emerald-200",
         tone === "danger" && "bg-brand-50 text-brand-700 border-brand-200",

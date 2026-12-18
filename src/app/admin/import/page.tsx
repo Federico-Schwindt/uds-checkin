@@ -68,7 +68,7 @@ export default function ImportPage() {
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="w-full h-36 rounded-xl border-2 border-dashed border-ink-300 bg-ink-50 flex flex-col items-center justify-center gap-2 text-ink-500 hover:border-brand-400 hover:text-brand-600 transition-colors"
+          className="w-full h-36 rounded-md border-2 border-dashed border-ink-300 bg-ink-50 flex flex-col items-center justify-center gap-2 text-ink-500 hover:border-brand-400 hover:text-brand-600 transition-colors"
         >
           <FileUp className="w-8 h-8" />
           <span className="text-sm font-semibold">{file ? file.name : "Choose the Gravity Forms CSV export"}</span>
@@ -83,13 +83,13 @@ export default function ImportPage() {
         </div>
 
         {error && (
-          <p className="mt-4 text-sm font-medium text-brand-700 bg-brand-50 border border-brand-200 rounded-xl px-4 py-3">
+          <p className="mt-4 text-sm font-medium text-brand-700 bg-brand-50 border border-brand-200 rounded-md px-4 py-3">
             {error}
           </p>
         )}
 
         {result && (
-          <div className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 animate-fade-up">
+          <div className="mt-5 rounded-md border border-emerald-200 bg-emerald-50 p-4 animate-fade-up">
             <p className="font-bold text-emerald-800 mb-2">Import finished</p>
             <ul className="text-sm text-emerald-800 space-y-1">
               <li>

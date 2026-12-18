@@ -69,7 +69,7 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
         <div className="flex items-center gap-2">
           <Link
             href={`/admin/attendance?date=${addDays(dateKey, -1)}`}
-            className="inline-flex items-center justify-center h-10 w-10 rounded-xl border border-ink-300 bg-white text-ink-700 hover:bg-ink-50"
+            className="inline-flex items-center justify-center h-10 w-10 rounded-md border border-ink-300 bg-white text-ink-700 hover:bg-ink-50"
             aria-label="Previous day"
           >
             <ChevronLeft className="w-4 h-4" />
@@ -77,7 +77,7 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
           {!isToday && (
             <Link
               href="/admin/attendance"
-              className="inline-flex items-center gap-1.5 h-10 px-3 rounded-xl border border-ink-300 bg-white text-sm font-semibold text-ink-700 hover:bg-ink-50"
+              className="inline-flex items-center gap-1.5 h-10 px-3 rounded-md border border-ink-300 bg-white text-sm font-semibold text-ink-700 hover:bg-ink-50"
             >
               <CalendarDays className="w-4 h-4" /> Today
             </Link>
@@ -85,7 +85,7 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
           <Link
             href={`/admin/attendance?date=${addDays(dateKey, 1)}`}
             className={
-              "inline-flex items-center justify-center h-10 w-10 rounded-xl border border-ink-300 bg-white text-ink-700 hover:bg-ink-50 " +
+              "inline-flex items-center justify-center h-10 w-10 rounded-md border border-ink-300 bg-white text-ink-700 hover:bg-ink-50 " +
               (dateKey >= today ? "pointer-events-none opacity-40" : "")
             }
             aria-label="Next day"

@@ -231,7 +231,7 @@ function ActivityInner() {
               return (
                 <div key={row.id} className="px-4 sm:px-5 py-3.5 flex items-start gap-3">
                   <span
-                    className={cn("w-9 h-9 rounded-xl border flex items-center justify-center shrink-0", TONE[it.kind])}
+                    className={cn("w-9 h-9 rounded-md border flex items-center justify-center shrink-0", TONE[it.kind])}
                   >
                     <Icon className="w-4.5 h-4.5" />
                   </span>

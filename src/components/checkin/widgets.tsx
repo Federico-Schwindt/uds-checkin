@@ -83,7 +83,7 @@ export function CustomerSearchWidget({
         />
         {searching && <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-ink-400">Searching…</span>}
         {open && hits.length > 0 && (
-          <div className="absolute z-20 mt-2 w-full bg-white rounded-xl border border-ink-200 shadow-pop overflow-hidden max-h-72 overflow-y-auto">
+          <div className="absolute z-20 mt-2 w-full bg-white rounded-md border border-ink-200 shadow-pop overflow-hidden max-h-72 overflow-y-auto">
             {hits.map((c) => (
               <button
                 key={c.id}
@@ -113,7 +113,7 @@ export function CustomerSearchWidget({
           </div>
         )}
         {open && hits.length === 0 && !searching && (
-          <div className="absolute z-20 mt-2 w-full bg-white rounded-xl border border-ink-200 shadow-pop px-4 py-3 text-sm text-ink-500">
+          <div className="absolute z-20 mt-2 w-full bg-white rounded-md border border-ink-200 shadow-pop px-4 py-3 text-sm text-ink-500">
             No customers found — fill in the details below to create a new one.
           </div>
         )}
@@ -235,7 +235,7 @@ export function DriveshaftDesignerWidget({
                 type="button"
                 onClick={() => onChange(active ? "" : t)}
                 className={cn(
-                  "p-5 rounded-2xl border-2 transition-all text-left active:scale-[0.99]",
+                  "p-5 rounded-lg border-2 transition-all text-left active:scale-[0.99]",
                   active
                     ? "border-brand-600 bg-brand-50 text-brand-700 ring-2 ring-brand-500/25"
                     : "border-ink-300 bg-white text-ink-500 hover:border-ink-400"

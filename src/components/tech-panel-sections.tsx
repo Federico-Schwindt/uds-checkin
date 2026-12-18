@@ -54,7 +54,7 @@ export function NoticeBoard({ notices }: { notices: NoticeRow[] }) {
         const meta = KIND_META[n.kind] || KIND_META.info;
         const Icon = meta.icon;
         return (
-          <div key={n.id} className={cn("rounded-2xl border px-4 py-3.5 flex items-start gap-3", meta.style)}>
+          <div key={n.id} className={cn("rounded-lg border px-4 py-3.5 flex items-start gap-3", meta.style)}>
             <Icon className="w-5 h-5 shrink-0 mt-0.5" />
             <div className="min-w-0 flex-1">
               <p className="font-bold">{n.title}</p>
@@ -149,7 +149,7 @@ export function MyCalendar({ items, todayKey }: { items: AssignmentRow[]; todayK
                 <div
                   key={a.id}
                   className={cn(
-                    "rounded-xl border px-3.5 py-3 flex items-start gap-3",
+                    "rounded-md border px-3.5 py-3 flex items-start gap-3",
                     a.isNew ? "border-brand-400 bg-brand-50/40" : "border-ink-200 bg-white",
                     a.status === "cancelled" && "opacity-50"
                   )}
@@ -301,7 +301,7 @@ export function MyRequests({ requests: initial }: { requests: RequestSummary[] }
       </div>
 
       {composing && (
-        <div className="rounded-xl border border-ink-200 bg-ink-50 p-4 mb-4 animate-fade-up">
+        <div className="rounded-md border border-ink-200 bg-ink-50 p-4 mb-4 animate-fade-up">
           <div className="grid sm:grid-cols-3 gap-4">
             <Field label="What is it about" required>
               <Select value={draft.type} onChange={(e) => setDraft((d) => ({ ...d, type: e.target.value }))} className="h-11">
@@ -371,7 +371,7 @@ export function MyRequests({ requests: initial }: { requests: RequestSummary[] }
                   <div
                     key={m.id}
                     className={cn(
-                      "rounded-xl border px-3.5 py-2.5",
+                      "rounded-md border px-3.5 py-2.5",
                       m.authorRole === "admin" ? "border-brand-200 bg-brand-50/60" : "border-ink-200 bg-white"
                     )}
                   >

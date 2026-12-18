@@ -54,7 +54,7 @@ export function ClockCard({ clock, shopOpen, showOwner }: { clock: JobClock; sho
     <Link
       href={`/entry/${clock.entryId}`}
       className={cn(
-        "block rounded-2xl bg-ink-950 text-white border-2 p-4 sm:p-5 transition-transform active:scale-[0.99] hover:bg-ink-900",
+        "block rounded-lg bg-ink-950 text-white border-2 p-4 sm:p-5 transition-transform active:scale-[0.99] hover:bg-ink-900",
         lv.ring
       )}
     >
@@ -108,7 +108,7 @@ export function MyJobClocks() {
   if (!feed?.enabled) return null;
   if (!feed.clocks.length) {
     return (
-      <div className="rounded-2xl bg-ink-950 text-white px-5 py-4 flex items-center gap-3">
+      <div className="rounded-lg bg-ink-950 text-white px-5 py-4 flex items-center gap-3">
         <CircleCheck className="w-5 h-5 text-emerald-400 shrink-0" />
         <div>
           <p className="font-bold">No job on the clock</p>
@@ -194,9 +194,9 @@ export function CheckinPrompt() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="checkin-title"
-        className="w-full sm:max-w-xl max-h-dvh overflow-y-auto bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl animate-sheet-up"
+        className="w-full sm:max-w-xl max-h-dvh overflow-y-auto bg-white rounded-t-lg sm:rounded-lg shadow-2xl animate-sheet-up"
       >
-        <div className="bg-ink-950 text-white px-5 py-5 sm:rounded-t-3xl rounded-t-3xl">
+        <div className="bg-ink-950 text-white px-5 py-5 sm:rounded-t-lg rounded-t-lg">
           <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-rose-300 flex items-center gap-1.5">
             <AlarmClock className="w-4 h-4" /> Job clock · question {clock.pending.round}
           </p>
@@ -219,7 +219,7 @@ export function CheckinPrompt() {
                   setError("");
                 }}
                 className={cn(
-                  "min-h-14 px-4 py-3 rounded-2xl border-2 text-left text-[15px] font-semibold transition-all active:scale-[0.98]",
+                  "min-h-14 px-4 py-3 rounded-lg border-2 text-left text-[15px] font-semibold transition-all active:scale-[0.98]",
                   reason === r.key
                     ? "border-brand-600 bg-brand-50 text-brand-900"
                     : "border-ink-200 bg-white text-ink-800 hover:border-ink-400"
@@ -243,7 +243,7 @@ export function CheckinPrompt() {
                     onChange={(e) => setNote(e.target.value.slice(0, 500))}
                     onKeyDown={(e) => e.key === "Enter" && send()}
                     autoFocus
-                    className="mt-1.5 w-full h-12 px-3.5 rounded-xl border border-ink-300 bg-white text-[15px] focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/25"
+                    className="mt-1.5 w-full h-12 px-3.5 rounded-md border border-ink-300 bg-white text-[15px] focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/25"
                   />
                 </label>
               )}
@@ -252,7 +252,7 @@ export function CheckinPrompt() {
                   type="button"
                   onClick={() => setHold((v) => !v)}
                   className={cn(
-                    "w-full flex items-center gap-3 px-4 py-3 rounded-2xl border-2 text-left transition-colors",
+                    "w-full flex items-center gap-3 px-4 py-3 rounded-lg border-2 text-left transition-colors",
                     hold ? "border-orange-400 bg-orange-50" : "border-ink-200 bg-white"
                   )}
                 >

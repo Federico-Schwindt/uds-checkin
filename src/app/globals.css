@@ -102,3 +102,8 @@ input[type="number"]::-webkit-inner-spin-button {
   .no-print { display: none !important; }
   body { background: white; }
 }
+
+/* Signed-in screens: headings in the condensed cut, sized here so every page agrees. */
+.ws h1 { font-family: var(--font-display), sans-serif; font-weight: 600; font-size: 2.25rem; line-height: 1; letter-spacing: 0; }
+.ws h2 { font-family: var(--font-display), sans-serif; font-weight: 600; font-size: 1.375rem; line-height: 1.15; letter-spacing: 0; text-transform: none; }
+@media (max-width: 640px) { .ws h1 { font-size: 1.75rem; } }

@@ -127,7 +127,7 @@ export default async function TechPanel() {
         <MyBonus />
 
         {unseenAssignments.length > 0 && (
-          <div className="rounded-2xl border border-brand-300 bg-white px-4 py-3.5 flex items-center gap-3 shadow-card">
+          <div className="rounded-lg border border-brand-300 bg-white px-4 py-3.5 flex items-center gap-3 shadow-card">
             <CalendarRange className="w-5 h-5 text-brand-600 shrink-0" />
             <p className="text-sm font-semibold text-ink-900">
               {unseenAssignments.length} new job{unseenAssignments.length === 1 ? "" : "s"} added to your schedule
@@ -150,7 +150,7 @@ export default async function TechPanel() {
         {celebrations.map((c) => (
           <div
             key={`${c.kind}-${c.date}`}
-            className="rounded-2xl border border-brand-200 bg-brand-50 px-4 py-3.5 flex items-center gap-3"
+            className="rounded-lg border border-brand-200 bg-brand-50 px-4 py-3.5 flex items-center gap-3"
           >
             <PartyPopper className="w-5 h-5 text-brand-600 shrink-0" />
             <p className="text-sm font-semibold text-brand-900">
@@ -168,7 +168,7 @@ export default async function TechPanel() {
         {/* Today */}
         <Card className="p-5">
           <div className="flex items-center gap-4 flex-wrap">
-            <span className="w-11 h-11 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center shrink-0">
+            <span className="w-11 h-11 rounded-md bg-brand-50 text-brand-700 flex items-center justify-center shrink-0">
               <Clock className="w-5 h-5" />
             </span>
             <div className="min-w-0">
@@ -232,7 +232,7 @@ export default async function TechPanel() {
             <div className="flex items-start gap-3">
               <span
                 className={
-                  "w-11 h-11 rounded-xl flex items-center justify-center shrink-0 " +
+                  "w-11 h-11 rounded-md flex items-center justify-center shrink-0 " +
                   (stats.bonus.eligible ? "bg-emerald-100 text-emerald-700" : "bg-ink-100 text-ink-500")
                 }
               >

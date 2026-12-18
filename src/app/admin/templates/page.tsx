@@ -106,7 +106,7 @@ export default function TemplatesPage() {
                 <div
                   key={t.id}
                   className={cn(
-                    "rounded-xl border p-4 transition-colors",
+                    "rounded-md border p-4 transition-colors",
                     t.enabled ? "border-ink-200 bg-white" : "border-ink-200 bg-ink-50 opacity-75"
                   )}
                 >

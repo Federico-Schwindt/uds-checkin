@@ -56,7 +56,7 @@ export function NewCheckinButton({
           onClick={() => setOpen(true)}
           aria-label="New check-in"
           className={cn(
-            "lg:hidden fixed bottom-5 right-5 z-30 h-16 w-16 rounded-2xl bg-brand-600 text-white shadow-pop",
+            "lg:hidden fixed bottom-5 right-5 z-30 h-16 w-16 rounded-lg bg-brand-600 text-white shadow-pop",
             "flex items-center justify-center active:scale-95 transition-transform no-print",
             className
           )}
@@ -67,12 +67,12 @@ export function NewCheckinButton({
         <button
           onClick={() => setOpen(true)}
           className={cn(
-            "group w-full flex items-center gap-4 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white",
+            "group w-full flex items-center gap-4 rounded-lg bg-brand-600 hover:bg-brand-700 text-white",
             "px-5 py-4 shadow-card active:scale-[0.99] transition-all text-left no-print",
             className
           )}
         >
-          <span className="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+          <span className="w-12 h-12 rounded-md bg-white/15 flex items-center justify-center shrink-0">
             <ClipboardList className="w-6 h-6" />
           </span>
           <span className="min-w-0">
@@ -87,7 +87,7 @@ export function NewCheckinButton({
         <button
           onClick={() => setOpen(true)}
           className={cn(
-            "inline-flex items-center gap-2 h-12 px-5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white",
+            "inline-flex items-center gap-2 h-12 px-5 rounded-md bg-brand-600 hover:bg-brand-700 text-white",
             "text-[15px] font-bold shadow-sm active:scale-[0.98] transition-all no-print",
             className
           )}
@@ -162,7 +162,7 @@ function QuickStart({ onClose }: { onClose: () => void }) {
     >
       <button className="absolute inset-0 bg-ink-950/50 backdrop-blur-[2px]" onClick={onClose} aria-label="Close" />
 
-      <div className="relative w-full max-w-lg bg-white rounded-3xl shadow-pop border border-ink-200/70 overflow-hidden animate-fade-up mt-10 sm:mt-0">
+      <div className="relative w-full max-w-lg bg-white rounded-lg shadow-pop border border-ink-200/70 overflow-hidden animate-fade-up mt-10 sm:mt-0">
         <div className="flex items-center justify-between px-5 py-4 border-b border-ink-100">
           <h2 className="font-bold text-lg">Start a check-in</h2>
           <button
@@ -178,7 +178,7 @@ function QuickStart({ onClose }: { onClose: () => void }) {
           {draft && (
             <button
               onClick={() => go("/checkin", "draft")}
-              className="w-full flex items-center gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-left hover:bg-amber-100/70 transition-colors"
+              className="w-full flex items-center gap-3 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-left hover:bg-amber-100/70 transition-colors"
             >
               <RotateCcw className="w-5 h-5 text-amber-700 shrink-0" />
               <span className="min-w-0 flex-1">
@@ -203,13 +203,13 @@ function QuickStart({ onClose }: { onClose: () => void }) {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Phone number or name…"
                 inputMode="search"
-                className="w-full h-13 py-3.5 pl-11 pr-10 rounded-xl border border-ink-300 bg-white text-[15px] placeholder:text-ink-400 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/25"
+                className="w-full h-13 py-3.5 pl-11 pr-10 rounded-md border border-ink-300 bg-white text-[15px] placeholder:text-ink-400 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/25"
               />
               {searching && <Spinner className="w-4 h-4 absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-400" />}
             </div>
 
             {query.trim().length >= 2 && (
-              <div className="mt-2 max-h-64 overflow-y-auto rounded-xl border border-ink-200 divide-y divide-ink-100">
+              <div className="mt-2 max-h-64 overflow-y-auto rounded-md border border-ink-200 divide-y divide-ink-100">
                 {hits.map((c) => (
                   <button
                     key={c.id}
@@ -245,9 +245,9 @@ function QuickStart({ onClose }: { onClose: () => void }) {
 
           <button
             onClick={() => go("/checkin?fresh=1", "fresh")}
-            className="w-full flex items-center gap-3 rounded-xl border border-ink-300 bg-white px-4 py-3.5 text-left hover:border-brand-400 hover:bg-brand-50/40 transition-colors"
+            className="w-full flex items-center gap-3 rounded-md border border-ink-300 bg-white px-4 py-3.5 text-left hover:border-brand-400 hover:bg-brand-50/40 transition-colors"
           >
-            <span className="w-10 h-10 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center shrink-0">
+            <span className="w-10 h-10 rounded-md bg-brand-50 text-brand-700 flex items-center justify-center shrink-0">
               <UserPlus className="w-5 h-5" />
             </span>
             <span className="min-w-0 flex-1">

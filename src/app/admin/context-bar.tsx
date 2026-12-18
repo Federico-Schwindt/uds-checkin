@@ -19,7 +19,7 @@ export function AdminContextBar() {
 
   return (
     <div className="bg-white border-b border-ink-200 no-print">
-      <div className="mx-auto max-w-6xl px-3 sm:px-6 py-2.5 flex items-center gap-3">
+      <div className="max-w-[1380px] px-3 sm:px-8 py-2.5 flex items-center gap-3">
         <p className="text-[13px] text-ink-500 min-w-0">
           {onSubPage && (
             <>
@@ -31,11 +31,19 @@ export function AdminContextBar() {
           )}
           {screen.purpose}
         </p>
+        <a
+          href="/tv"
+          target="_blank"
+          rel="noreferrer"
+          className="ml-auto shrink-0 max-sm:hidden h-9 px-3.5 inline-flex items-center rounded-md border border-ink-300 bg-white text-[14px] font-semibold text-ink-800 hover:bg-ink-50"
+        >
+          Open TV board
+        </a>
         <Link
           href="/help"
           title="Open the guide"
           aria-label="Open the guide"
-          className="ml-auto shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-ink-400 hover:bg-ink-100 hover:text-brand-700 transition-colors"
+          className="max-sm:ml-auto shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-ink-400 hover:bg-ink-100 hover:text-brand-700 transition-colors"
         >
           <HelpCircle className="w-4 h-4" />
         </Link>

@@ -83,7 +83,7 @@ export function ScheduleCard({
   return (
     <Card className="p-5">
       <div className="flex items-center gap-3 mb-5">
-        <span className="w-9 h-9 rounded-xl bg-ink-100 text-ink-700 flex items-center justify-center">
+        <span className="w-9 h-9 rounded-md bg-ink-100 text-ink-700 flex items-center justify-center">
           <CalendarClock className="w-4.5 h-4.5" />
         </span>
         <div>
@@ -101,7 +101,7 @@ export function ScheduleCard({
             <div
               key={day}
               className={cn(
-                "flex items-center gap-3 rounded-xl border px-3.5 py-2.5",
+                "flex items-center gap-3 rounded-md border px-3.5 py-2.5",
                 d.open ? "border-ink-200 bg-white" : "border-ink-200 bg-ink-50"
               )}
             >

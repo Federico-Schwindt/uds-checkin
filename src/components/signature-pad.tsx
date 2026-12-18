@@ -75,7 +75,7 @@ export function SignatureField({
     <div className={cn("relative", className)}>
       <canvas
         ref={canvasRef}
-        className="w-full h-40 sm:h-44 rounded-xl border-2 border-dashed border-ink-300 bg-white touch-none"
+        className="w-full h-40 sm:h-44 rounded-md border-2 border-dashed border-ink-300 bg-white touch-none"
       />
       <div className="absolute bottom-3 left-4 right-16 border-b border-ink-300 pointer-events-none" />
       <span className="absolute bottom-4 left-4 text-[11px] uppercase tracking-wide text-ink-400 pointer-events-none select-none">
