@@ -290,3 +290,45 @@ export function formatDateKey(dateKey: string, opts: Intl.DateTimeFormatOptions 
   if (isNaN(d.getTime())) return dateKey;
   return d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC", ...opts });
 }
+
+/** The UTC instant of a shop-local wall time ("minutes" past midnight on dateKey). */
+export function shopInstant(dateKey: string, minutes: number, timezone: string = DEFAULT_TIMEZONE): Date {
+  let ts = shopDayStart(dateKey, timezone).getTime() + minutes * 60_000;
+  // On a DST switch day the naive sum lands an hour off; nudge it onto the wall time asked for.
+  const got = shopTime(new Date(ts), timezone);
+  if (got.dateKey === dateKey && got.minutes !== minutes) ts += (minutes - got.minutes) * 60_000;
+  return new Date(ts);
+}
+
+/**
+ * Minutes of posted shop time between two instants. A job taken at 4:00 PM with
+ * a 5:00 PM close has used 60 minutes at closing and picks up again at opening
+ * the next working day — nights, Sundays and closed days count for nothing.
+ */
+export function shiftMinutesBetween(
+  from: Date,
+  to: Date,
+  hours: DaySchedule[],
+  timezone: string = DEFAULT_TIMEZONE
+): number {
+  const a = from.getTime();
+  const b = to.getTime();
+  if (!(b > a)) return 0;
+  let total = 0;
+  let dateKey = shopTime(from, timezone).dateKey;
+  const lastKey = shopTime(to, timezone).dateKey;
+  // A year of days is far more than any job stays open; the cap only stops a bad date looping.
+  for (let i = 0; i < 400; i++) {
+    const day = scheduleForDay(hours, new Date(`${dateKey}T00:00:00Z`).getUTCDay());
+    if (day.open) {
+      const open = shopInstant(dateKey, parseHhMm(day.start), timezone).getTime();
+      const close = shopInstant(dateKey, parseHhMm(day.end), timezone).getTime();
+      const lo = Math.max(a, open);
+      const hi = Math.min(b, close);
+      if (hi > lo) total += (hi - lo) / 60_000;
+    }
+    if (dateKey >= lastKey) break;
+    dateKey = addDays(dateKey, 1);
+  }
+  return Math.floor(total);
+}

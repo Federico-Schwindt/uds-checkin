@@ -6,6 +6,7 @@ import { Inbox, KeyRound, Mail, MessageSquareText, Plus, Save, Send, Store, Tras
 import { Badge, Button, Card, Field, Input, Spinner, Toggle } from "@/components/ui";
 import { ScheduleCard } from "./schedule-card";
 import { ScoringCard } from "./scoring-card";
+import { JobClockCard } from "./job-clock-card";
 import type { DaySchedule } from "@/lib/work-hours";
 import type { ScoringConfig } from "@/lib/performance-config";
 
@@ -236,6 +237,8 @@ export default function SettingsPage() {
       />
 
       <ScoringCard scoring={s.scoring} onChange={(v: ScoringConfig) => set("scoring", v)} />
+
+      <JobClockCard str={str} num={num} bool={bool} set={set} />
 
       {/* Staff requests */}
       <Card className="p-5">

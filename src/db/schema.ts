@@ -394,9 +394,47 @@ export const statusHistory = pgTable(
     toStatus: text("to_status").notNull().default(""),
     note: text("note").notNull().default(""),
     changedBy: text("changed_by").notNull().default(""),
+    /** users.id of whoever made the change — the job clock belongs to whoever set Ongoing. */
+    changedByUserId: integer("changed_by_user_id"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
   (t) => [index("status_history_entry_idx").on(t.entryId)]
+);
+
+/**
+ * One row each time the job clock asks a technician why a job is still Ongoing.
+ * `round` 1 is the first ask (at the limit), 2 the next one, and so on.
+ */
+export const jobCheckins = pgTable(
+  "job_checkins",
+  {
+    id: serial("id").primaryKey(),
+    entryId: integer("entry_id")
+      .notNull()
+      .references(() => entries.id, { onDelete: "cascade" }),
+    userId: integer("user_id").notNull(),
+    userName: text("user_name").notNull().default(""),
+    round: integer("round").notNull().default(1),
+    /** Shop minutes on the clock when the question was asked. */
+    shiftMinutes: integer("shift_minutes").notNull().default(0),
+    askedAt: timestamp("asked_at").notNull().defaultNow(),
+    /** How the technician was told: whatsapp | sms | none, and whether it went. */
+    notifyChannel: text("notify_channel").notNull().default(""),
+    notifyOk: boolean("notify_ok").notNull().default(false),
+    answeredAt: timestamp("answered_at"),
+    reason: text("reason").notNull().default(""),
+    note: text("note").notNull().default(""),
+    movedOnHold: boolean("moved_on_hold").notNull().default(false),
+    /** When the manager was told nobody answered. */
+    escalatedAt: timestamp("escalated_at"),
+    /** Closed without an answer because the job left Ongoing. */
+    closedAt: timestamp("closed_at"),
+  },
+  (t) => [
+    index("job_checkins_entry_idx").on(t.entryId),
+    index("job_checkins_user_idx").on(t.userId),
+    uniqueIndex("job_checkins_entry_round_idx").on(t.entryId, t.round),
+  ]
 );
 
 export const messageTemplates = pgTable(
@@ -418,7 +456,7 @@ export const messageLog = pgTable(
   {
     id: serial("id").primaryKey(),
     entryId: integer("entry_id").references(() => entries.id, { onDelete: "set null" }),
-    channel: text("channel").notNull(), // sms | email
+    channel: text("channel").notNull(), // sms | email | whatsapp
     recipient: text("recipient").notNull().default(""),
     templateKey: text("template_key").notNull().default(""),
     subject: text("subject").notNull().default(""),

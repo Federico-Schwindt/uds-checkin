@@ -57,6 +57,17 @@ export type AppSettings = {
   imapPass: string;
   imapEnabled: boolean;
   celebrationLeadDays: number;
+  jobClockEnabled: boolean;
+  jobClockThresholdMinutes: number;
+  jobClockEscalateMinutes: number;
+  jobClockStartAt: string;
+  jobClockNotifyPhone: string;
+  jobClockNotifyEmail: string;
+  jobClockLastTickAt: string;
+  whatsappEnabled: boolean;
+  whatsappFrom: string;
+  whatsappCheckinTemplateSid: string;
+  whatsappManagerTemplateSid: string;
 };
 
 /** Everything the schedule + scoring code needs, normalized and safe to use. */

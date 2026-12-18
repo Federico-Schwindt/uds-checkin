@@ -19,12 +19,14 @@ import {
   Users,
   Briefcase,
   BookOpen,
+  Timer,
 } from "lucide-react";
 import { GROUP_LABEL, groupedAdminScreens } from "@/lib/app-map";
 import { cn } from "@/lib/utils";
 
 const ICONS: Record<string, typeof Settings> = {
   "/admin": LayoutDashboard,
+  "/admin/floor": Timer,
   "/admin/entries": ClipboardList,
   "/admin/schedule": CalendarRange,
   "/admin/team": Users,

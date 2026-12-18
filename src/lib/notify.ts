@@ -280,3 +280,79 @@ export async function notifyStatusChange(entryId: number, newStatus: string) {
   if (!key) return {};
   return notifyForEntry(entryId, key);
 }
+
+/**
+ * WhatsApp through the same Twilio account as SMS. A message the shop starts
+ * must use a template Meta approved (`contentSid`); plain `body` text is only
+ * delivered inside the 24 hours after the person last wrote to the number.
+ */
+export async function sendWhatsApp(opts: {
+  to: string;
+  body: string;
+  contentSid?: string;
+  contentVariables?: Record<string, string>;
+  entryId?: number | null;
+  templateKey?: string;
+  settings?: AppSettings;
+}): Promise<{ ok: boolean; error?: string }> {
+  const s = opts.settings || (await getSettings());
+  const to = toE164(opts.to);
+  const base = {
+    entryId: opts.entryId ?? null,
+    channel: "whatsapp",
+    recipient: to,
+    templateKey: opts.templateKey || "",
+    subject: "",
+    body: opts.body,
+  };
+  const fail = async (error: string) => {
+    await logMessage({ ...base, status: "failed", error });
+    return { ok: false, error };
+  };
+  if (!s.whatsappEnabled) return fail("WhatsApp sending is disabled in settings");
+  const from = toE164(s.whatsappFrom || "");
+  if (!s.twilioAccountSid || !s.twilioAuthToken || !from) return fail("WhatsApp is not configured");
+  if (!to) return fail("No valid phone number");
+  try {
+    const { default: twilio } = await import("twilio");
+    const client = twilio(s.twilioAccountSid, s.twilioAuthToken);
+    const msg = await client.messages.create({
+      from: `whatsapp:${from}`,
+      to: `whatsapp:${to}`,
+      ...(opts.contentSid
+        ? { contentSid: opts.contentSid, contentVariables: JSON.stringify(opts.contentVariables || {}) }
+        : { body: opts.body }),
+    });
+    await logMessage({ ...base, status: "sent", providerId: msg.sid });
+    return { ok: true };
+  } catch (err) {
+    return fail(err instanceof Error ? err.message : String(err));
+  }
+}
+
+/**
+ * A message to someone on the team (never a customer): WhatsApp when it is set
+ * up, a text otherwise. Says which channel carried it so the caller can record it.
+ */
+export async function sendStaffMessage(opts: {
+  to: string;
+  body: string;
+  contentSid?: string;
+  contentVariables?: Record<string, string>;
+  entryId?: number | null;
+  templateKey?: string;
+  settings?: AppSettings;
+}): Promise<{ ok: boolean; channel: "whatsapp" | "sms" | "none"; error?: string }> {
+  const s = opts.settings || (await getSettings());
+  if (!opts.to) return { ok: false, channel: "none", error: "No phone number on file" };
+  if (s.whatsappEnabled) {
+    const r = await sendWhatsApp({ ...opts, settings: s });
+    if (r.ok) return { ok: true, channel: "whatsapp" };
+    if (!s.smsEnabled) return { ok: false, channel: "whatsapp", error: r.error };
+  }
+  if (s.smsEnabled) {
+    const r = await sendSms({ to: opts.to, body: opts.body, entryId: opts.entryId, templateKey: opts.templateKey, settings: s });
+    return { ok: r.ok, channel: "sms", error: r.error };
+  }
+  return { ok: false, channel: "none", error: "WhatsApp and SMS are both off in settings" };
+}

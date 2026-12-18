@@ -1,0 +1,23 @@
+import { NextResponse } from "next/server";
+import { getSettings } from "@/lib/settings";
+import { clockConfig, getJobClocks, maybeTickJobClock, recentCheckins } from "@/lib/job-clock";
+import { isShopOpen } from "@/lib/work-hours";
+
+/** Every running clock and the latest questions, for the manager's floor view. */
+export async function GET() {
+  const now = new Date();
+  await maybeTickJobClock(now);
+  const cfg = clockConfig(await getSettings());
+  const [clocks, checkins] = await Promise.all([getJobClocks(now, cfg), recentCheckins(40)]);
+  return NextResponse.json(
+    {
+      enabled: cfg.enabled,
+      thresholdMinutes: cfg.thresholdMinutes,
+      startAt: cfg.startAt ? cfg.startAt.toISOString() : null,
+      shopOpen: isShopOpen(now, cfg.workHours, cfg.timezone),
+      clocks,
+      checkins,
+    },
+    { headers: { "Cache-Control": "no-store" } }
+  );
+}

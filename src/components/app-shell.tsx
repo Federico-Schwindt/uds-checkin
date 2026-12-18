@@ -3,6 +3,7 @@ import { Briefcase, BookOpen, Gauge, LogOut, Settings } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { SignOutButton } from "@/components/sign-out-button";
 import { FLOOR_SCREENS, type Screen } from "@/lib/app-map";
+import { CheckinPrompt } from "@/components/job-clock";
 import { cn } from "@/lib/utils";
 
 const ICONS: Record<string, typeof Gauge> = {
@@ -98,6 +99,8 @@ export function AppShell({
       )}
 
       <main className={cn("flex-1 mx-auto w-full px-3 sm:px-6 py-4 sm:py-5", container)}>{children}</main>
+      {/* the job clock's question follows a technician onto every screen */}
+      {!isAdmin && <CheckinPrompt />}
     </div>
   );
 }

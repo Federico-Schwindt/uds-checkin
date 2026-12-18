@@ -23,6 +23,9 @@ const ALLOWED_KEYS: Array<keyof AppSettings> = [
   "timezone", "workHours", "earlyLoginMinutes", "lateLoginMinutes", "shiftSessionGraceMinutes", "scoring",
   "requestsEmail", "requestsEmailEnabled", "imapHost", "imapPort", "imapUser", "imapPass", "imapEnabled",
   "celebrationLeadDays",
+  "jobClockEnabled", "jobClockThresholdMinutes", "jobClockEscalateMinutes", "jobClockStartAt",
+  "jobClockNotifyPhone", "jobClockNotifyEmail",
+  "whatsappEnabled", "whatsappFrom", "whatsappCheckinTemplateSid", "whatsappManagerTemplateSid",
 ];
 
 export async function PUT(req: NextRequest) {

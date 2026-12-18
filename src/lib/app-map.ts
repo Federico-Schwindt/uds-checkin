@@ -61,6 +61,13 @@ export const ADMIN_SCREENS: Screen[] = [
     exact: true,
   },
   {
+    href: "/admin/floor",
+    label: "Live floor",
+    purpose: "Who is on which job right now, how long each has been on the clock, and what people answered when it ran long.",
+    group: "daily",
+    admin: true,
+  },
+  {
     href: "/admin/entries",
     label: "Entries",
     purpose: "Search and export every job ever taken, with filters for status, payment and date range.",

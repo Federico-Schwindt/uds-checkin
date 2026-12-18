@@ -151,6 +151,7 @@ export async function PATCH(req: NextRequest, ctx: { params: Promise<{ id: strin
       toStatus: patch.jobStatus as string,
       note: body.note || "",
       changedBy: session?.name || "",
+      changedByUserId: session?.uid ?? null,
     });
     const skipNotify = body.skipNotify === true;
     if (!skipNotify) {

@@ -280,6 +280,26 @@ CREATE TABLE IF NOT EXISTS activity_log (
 CREATE INDEX IF NOT EXISTS activity_action_idx ON activity_log (action);
 CREATE INDEX IF NOT EXISTS activity_entity_idx ON activity_log (entity, entity_id);
 CREATE INDEX IF NOT EXISTS activity_created_idx ON activity_log (created_at);
+CREATE TABLE IF NOT EXISTS job_checkins (
+  id SERIAL PRIMARY KEY,
+  entry_id INTEGER NOT NULL REFERENCES entries(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL,
+  user_name TEXT NOT NULL DEFAULT '',
+  round INTEGER NOT NULL DEFAULT 1,
+  shift_minutes INTEGER NOT NULL DEFAULT 0,
+  asked_at TIMESTAMP NOT NULL DEFAULT now(),
+  notify_channel TEXT NOT NULL DEFAULT '',
+  notify_ok BOOLEAN NOT NULL DEFAULT false,
+  answered_at TIMESTAMP,
+  reason TEXT NOT NULL DEFAULT '',
+  note TEXT NOT NULL DEFAULT '',
+  moved_on_hold BOOLEAN NOT NULL DEFAULT false,
+  escalated_at TIMESTAMP,
+  closed_at TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS job_checkins_entry_idx ON job_checkins (entry_id);
+CREATE INDEX IF NOT EXISTS job_checkins_user_idx ON job_checkins (user_id);
+CREATE UNIQUE INDEX IF NOT EXISTS job_checkins_entry_round_idx ON job_checkins (entry_id, round);
 `;
 
 const DEFAULT_SETTINGS: Record<string, unknown> = {
@@ -341,6 +361,22 @@ const DEFAULT_SETTINGS: Record<string, unknown> = {
   shiftSessionGraceMinutes: 60,
   // performance / bonus rules
   scoring: DEFAULT_SCORING,
+  // job clock: asks a technician why a job is still Ongoing after this much shop time (owner, 2026-12-18)
+  jobClockEnabled: false,
+  jobClockThresholdMinutes: 150,
+  /** Shop minutes without an answer before the manager is told. */
+  jobClockEscalateMinutes: 30,
+  /** Jobs set to Ongoing before this instant are left alone, so old open jobs do not all alert at once. */
+  jobClockStartAt: "",
+  jobClockNotifyPhone: "",
+  jobClockNotifyEmail: "",
+  jobClockLastTickAt: "",
+  // WhatsApp through the same Twilio account as SMS
+  whatsappEnabled: false,
+  whatsappFrom: "",
+  /** Twilio Content SIDs of the Meta-approved templates; empty sends plain text (only delivered inside a 24h conversation). */
+  whatsappCheckinTemplateSid: "",
+  whatsappManagerTemplateSid: "",
   // staff requests (time off, extra hours, concerns)
   requestsEmail: "moehamis@udshafts.com",
   requestsEmailEnabled: true,
@@ -554,6 +590,7 @@ export async function bootstrap(db: Db) {
   );
 
   // Micro-migration: JSONB bag for admin-defined custom field values.
+  await db.execute(sql.raw("ALTER TABLE status_history ADD COLUMN IF NOT EXISTS changed_by_user_id INTEGER"));
   await db.execute(sql.raw("ALTER TABLE entries ADD COLUMN IF NOT EXISTS custom JSONB"));
 
   // Micro-migration: soft-delete marker for entries.

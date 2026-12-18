@@ -17,6 +17,7 @@ import { EventChip, GradeChip, PointsChip, ScoreRing, StatTile } from "@/compone
 import { AppShell } from "@/components/app-shell";
 import { MyCalendar, MyRequests, NoticeBoard } from "@/components/tech-panel-sections";
 import { NewCheckinButton } from "@/components/new-checkin-button";
+import { MyJobClocks } from "@/components/job-clock";
 import { getSession } from "@/lib/session";
 import { getShopConfig } from "@/lib/settings";
 import { currentPeriod, getAttendance, getEvents, getTeamStats } from "@/lib/performance";
@@ -120,6 +121,8 @@ export default async function TechPanel() {
             {period.label} · {stats.title || "Technician"}
           </p>
         </div>
+
+        <MyJobClocks />
 
         {unseenAssignments.length > 0 && (
           <div className="rounded-2xl border border-brand-300 bg-white px-4 py-3.5 flex items-center gap-3 shadow-card">
