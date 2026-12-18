@@ -474,6 +474,26 @@ export const shopReports = pgTable(
   (t) => [index("shop_reports_created_idx").on(t.createdAt)]
 );
 
+/** A person's passkey on one device: the public half of the key their phone unlocks with Face ID or a fingerprint. */
+export const passkeys = pgTable(
+  "passkeys",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    credentialId: text("credential_id").notNull(),
+    /** base64url of the COSE public key */
+    publicKey: text("public_key").notNull(),
+    counter: integer("counter").notNull().default(0),
+    transports: text("transports").notNull().default(""),
+    device: text("device").notNull().default(""),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    lastUsedAt: timestamp("last_used_at"),
+  },
+  (t) => [uniqueIndex("passkeys_credential_idx").on(t.credentialId), index("passkeys_user_idx").on(t.userId)]
+);
+
 /** Photos of the finished build, taken by the technician. The build bonus asks for them. */
 export const buildPhotos = pgTable(
   "build_photos",

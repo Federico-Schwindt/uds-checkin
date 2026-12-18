@@ -31,6 +31,7 @@ import {
 } from "@/lib/work-hours";
 
 import { BenchPanel } from "./bench-panel";
+import { FaceIdSetup } from "@/components/face-id-setup";
 
 export const dynamic = "force-dynamic";
 
@@ -222,6 +223,8 @@ export default async function AdminDashboard() {
         />
         <Kpi label="Late arrivals today" value={lateToday} tone={lateToday > 0 ? "bad" : "good"} />
       </div>
+
+      <FaceIdSetup promptOnly />
 
       <BenchPanel />
 

@@ -19,8 +19,9 @@ export const metadata: Metadata = {
   description: "Customer check-in for driveshaft repairs and custom driveshafts",
   appleWebApp: {
     capable: true,
-    statusBarStyle: "black-translucent",
-    title: "UDS Check-In",
+    // "default" keeps the page below the iPhone's clock and notch
+    statusBarStyle: "default",
+    title: "UDS Shop",
   },
   icons: {
     apple: "/apple-touch-icon.png",

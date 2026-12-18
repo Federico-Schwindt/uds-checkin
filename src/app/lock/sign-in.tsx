@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, Eye, EyeOff, LogIn, RotateCcw, ShieldCheck, Wrench } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, LogIn, RotateCcw, ScanFace, Share, ShieldCheck, Wrench } from "lucide-react";
+import { browserSupportsWebAuthn, platformAuthenticatorIsAvailable, startAuthentication } from "@simplewebauthn/browser";
+import { unlockName } from "@/components/face-id-setup";
 import { Spinner } from "@/components/ui";
 import { PIN_MAX } from "@/lib/password-rules";
 import { cn } from "@/lib/utils";
@@ -114,6 +116,51 @@ export function SignIn() {
     },
     [busy, params, router, username]
   );
+
+  // Face ID / fingerprint: offered on a device that has one. The password stays below it.
+  const [faceId, setFaceId] = useState("");
+  const [installHint, setInstallHint] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      const ok = browserSupportsWebAuthn() && (await platformAuthenticatorIsAvailable().catch(() => false));
+      if (alive && ok) setFaceId(unlockName());
+    })();
+    // iPhone has no install button of its own: say how, once, when this is Safari and not the installed app.
+    const ua = navigator.userAgent;
+    const ios = /iPhone|iPad/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
+    const installed = window.matchMedia("(display-mode: standalone)").matches || (navigator as unknown as { standalone?: boolean }).standalone === true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the device is only known after mount
+    setInstallHint(ios && !installed && window.localStorage.getItem("uds-install-hint") !== "0");
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const withFaceId = async () => {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const options = await (await fetch("/api/auth/passkey/login", { cache: "no-store" })).json();
+      if (options.error) throw new Error(options.error);
+      const answer = await startAuthentication({ optionsJSON: options });
+      const res = await fetch("/api/auth/passkey/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(answer) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "That did not work. Use your password.");
+      window.localStorage.setItem("uds-faceid-on", "1");
+      const next = params.get("next") || data.redirect || "/";
+      router.replace(next.startsWith("/") ? next : "/");
+      router.refresh();
+    } catch (e) {
+      const err = e as { name?: string; message?: string };
+      // closing the Face ID sheet is not an error
+      if (err.name !== "NotAllowedError" && err.name !== "AbortError") setError(err.message || "That did not work. Use your password.");
+      else setError(`No ${faceId} sign-in was used. If this device is not set up yet, sign in with your password and turn it on.`);
+    } finally {
+      setBusy(false);
+    }
+  };
 
   if (profiles === null) {
     return (
@@ -246,6 +293,21 @@ export function SignIn() {
         </div>
       )}
 
+      {faceId && (
+        <div className="mb-4">
+          <button
+            type="button"
+            onClick={withFaceId}
+            disabled={busy}
+            className="w-full h-13 py-3.5 rounded-md bg-brand-600 text-white font-semibold flex items-center justify-center gap-2.5 hover:bg-brand-700 disabled:opacity-60"
+          >
+            <ScanFace className="w-5 h-5" /> Sign in with {faceId}
+          </button>
+          {error && <p className="mt-2 text-sm text-rose-600">{error}</p>}
+          <p className="mt-3 text-[13px] text-ink-500">Or choose your profile and type your password:</p>
+        </div>
+      )}
+
       <div className="space-y-2">
         {profiles.map((p) => (
           <button
@@ -300,6 +362,25 @@ export function SignIn() {
       >
         Sign in with a username instead
       </button>
+
+      {installHint && (
+        <div className="mt-5 rounded-md border border-ink-200 bg-ink-50 px-4 py-3 text-[13.5px] text-ink-700 flex items-start gap-3">
+          <Share className="w-5 h-5 text-brand-600 shrink-0 mt-0.5" />
+          <p className="flex-1">
+            Put the workstation on your iPhone: tap <span className="font-semibold">Share</span>, then <span className="font-semibold">Add to Home Screen</span>. It opens full screen like an app.
+          </p>
+          <button
+            type="button"
+            className="text-ink-500 underline shrink-0"
+            onClick={() => {
+              window.localStorage.setItem("uds-install-hint", "0");
+              setInstallHint(false);
+            }}
+          >
+            Hide
+          </button>
+        </div>
+      )}
 
       {shop && shop.schedule.length > 0 && (
         <div className="mt-6 pt-4 border-t border-ink-100">

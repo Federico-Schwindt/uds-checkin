@@ -7,6 +7,7 @@ import { AppShell } from "@/components/app-shell";
 import { IdleLock } from "@/components/idle-lock";
 import { EntriesWorkstation } from "@/components/entries-workstation";
 import { NewCheckinButton } from "@/components/new-checkin-button";
+import { FaceIdSetup } from "@/components/face-id-setup";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +31,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           The admin panel is restricted to administrators. Ask your manager if you need access.
         </div>
       )}
+
+      <FaceIdSetup promptOnly className="mb-4" />
 
       <EntriesWorkstation
         locations={locs.map((l) => ({ id: l.id, name: l.name }))}

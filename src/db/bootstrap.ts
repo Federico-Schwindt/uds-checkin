@@ -333,6 +333,19 @@ CREATE TABLE IF NOT EXISTS build_returns (
   created_at TIMESTAMP NOT NULL DEFAULT now()
 );
 CREATE UNIQUE INDEX IF NOT EXISTS build_returns_entry_idx ON build_returns (entry_id);
+CREATE TABLE IF NOT EXISTS passkeys (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  credential_id TEXT NOT NULL,
+  public_key TEXT NOT NULL,
+  counter INTEGER NOT NULL DEFAULT 0,
+  transports TEXT NOT NULL DEFAULT '',
+  device TEXT NOT NULL DEFAULT '',
+  created_at TIMESTAMP NOT NULL DEFAULT now(),
+  last_used_at TIMESTAMP
+);
+CREATE UNIQUE INDEX IF NOT EXISTS passkeys_credential_idx ON passkeys (credential_id);
+CREATE INDEX IF NOT EXISTS passkeys_user_idx ON passkeys (user_id);
 CREATE TABLE IF NOT EXISTS build_photos (
   id SERIAL PRIMARY KEY,
   entry_id INTEGER NOT NULL REFERENCES entries(id) ON DELETE CASCADE,

@@ -19,6 +19,7 @@ import { MyCalendar, MyRequests, NoticeBoard } from "@/components/tech-panel-sec
 import { NewCheckinButton } from "@/components/new-checkin-button";
 import { MyJobClocks } from "@/components/job-clock";
 import { MyBonus } from "@/components/my-bonus";
+import { FaceIdSetup } from "@/components/face-id-setup";
 import { getSession } from "@/lib/session";
 import { getShopConfig } from "@/lib/settings";
 import { currentPeriod, getAttendance, getEvents, getTeamStats } from "@/lib/performance";
@@ -125,6 +126,7 @@ export default async function TechPanel() {
 
         <MyJobClocks />
         <MyBonus />
+        <FaceIdSetup />
 
         {unseenAssignments.length > 0 && (
           <div className="rounded-lg border border-brand-300 bg-white px-4 py-3.5 flex items-center gap-3 shadow-card">

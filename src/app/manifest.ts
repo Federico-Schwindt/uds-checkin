@@ -2,16 +2,16 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "UDS Check-In",
-    short_name: "UDS Check-In",
-    description: "Universal Driveshafts customer check-in station",
+    name: "UDS Workstation",
+    short_name: "UDS Shop",
+    description: "Universal Driveshafts shop workstation: check-ins, work orders and the bench clock",
     start_url: "/",
     id: "/",
-    // Fullscreen kiosk experience on tablets; falls back to standalone.
-    display: "fullscreen",
+    // Standalone on phones (the iPhone knows no other); the shop tablets still go fullscreen through the override.
+    display: "standalone",
     display_override: ["fullscreen", "standalone"],
     orientation: "any",
-    background_color: "#0a0f1c",
+    background_color: "#ffffff",
     theme_color: "#1246ab",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
